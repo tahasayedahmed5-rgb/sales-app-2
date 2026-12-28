@@ -208,9 +208,13 @@ function renderLists(){
  $('itemList').innerHTML=items.map(i=>`<p>${i.code} - ${i.name} | ${i.price}</p>`).join('');
  $('routeList').innerHTML=myCustomers().map(c=>
   `<p>${visits[today()+'_'+c.code]?'✅':'⬜'} ${c.code} - ${c.name} | مديونية: ${c.debt||0}</p>`).join('')||'مفيش عملاء في خط السير';}
-function saveFile(name,html){const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob(['\ufeff'+html],{type:'application/vnd.ms-excel'}));
- a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function saveFile(name,html){
+ if(window.Android && Android.shareFile){
+  Android.shareFile(name,html);
+  return;
+ }
+ alert('المشاركة بتشتغل من التطبيق المثبت على الموبايل');
+}
 function excel(name,head,rows){
  const html='<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head>'+
  '<body dir="rtl"><table border="1"><tr>'+
