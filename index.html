@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تطبيق المبيعات</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1976d2">
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:12px}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #0002}
+input,select,button{width:100%;padding:11px;margin:5px 0;border:1px solid #ccc;border-radius:8px;font-size:16px;box-sizing:border-box}
+button{background:#1976d2;color:#fff;border:0;cursor:pointer}
+.orange{background:#ef6c00}.green{background:#2e7d32}.gray{background:#607d8b}.red{background:#c62828}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{width:auto;flex:1;padding:10px 4px;font-size:14px}
+.row{display:flex;gap:6px}.row>*{flex:1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid #ddd;padding:7px;text-align:center}
+th{background:#ffff00}
+.hidden{display:none}.big{font-size:19px;font-weight:bold}
+</style>
+</head>
+<body>
+
+<div class="card" id="loginCard">
+<h2>تسجيل الدخول</h2>
+<select id="repSelect"></select>
+<button onclick="login()">دخول</button>
+<button class="gray" onclick="addRep()">إضافة مندوب</button>
+</div>
+
+<div id="app" class="hidden">
+<div class="card">
+<div class="big" id="who"></div>
+<div class="tabs">
+<button onclick="show('invoice')">فاتورة</button>
+<button onclick="show('collect')">تحصيل</button>
+<button onclick="show('customers')">عملاء</button>
+<button onclick="show('items')">أصناف</button>
+<button onclick="show('route')">خط السير</button>
+<button onclick="show('reports')">تقارير</button>
+</div>
+<button class="red" onclick="logout()">خروج</button>
+</div>
+
+<div class="card page" id="page-invoice">
+<h3>فاتورة جديدة</h3>
+<input id="custSearch" placeholder="ابحث عن العميل" oninput="renderCustOptions()">
+<select id="custSelect" onchange="pickCustomer()"></select>
+<div id="custInfo"></div>
+<input id="itemSearch" placeholder="ابحث عن الصنف" oninput="renderItemOptions()">
+<select id="itemSelect"></select>
+<div class="row">
+<input id="qty" type="number" placeholder="الكمية" value="1">
+<input id="price" type="number" placeholder="السعر">
+</div>
+<div class="row">
+<input id="cashOffer" type="number" placeholder="عرض نقدي" value="0">
+<input id="percentOffer" type="number" placeholder="عرض نسبة %" value="0">
+</div>
+<button class="green" onclick="addLine()">إضافة صنف</button>
+<table><thead><tr><th>الصنف</th><th>كمية</th><th>سعر</th><th>صافي سعر</th><th>إجمالي</th><th></th></tr></thead>
+<tbody id="linesBody"></tbody></table>
+<div id="totals" class="big"></div>
+<div class="row">
+<input id="discount" type="number" placeholder="خصم إضافي" value="0" oninput="renderLines()">
+<input id="paid" type="number" placeholder="مدفوع" value="0" oninput="renderLines()">
+<input id="collectNow" type="number" placeholder="تحصيل مع الفاتورة" value="0" oninput="renderLines()">
+</div>
+<button onclick="saveInvoice()">حفظ الفاتورة</button>
+</div>
+
+<div class="card page hidden" id="page-collect">
+<h3>تحصيل فقط</h3>
+<select id="colCustSelect" onchange="pickCollect()"></select>
+<div id="colInfo"></div>
+<input id="colAmount" type="number" placeholder="مبلغ التحصيل">
+<button class="green" onclick="saveCollect()">تسجيل التحصيل</button>
+<div id="colList"></div>
+</div>
+
+<div class="card page hidden" id="page-customers">
+<h3>العملاء</h3>
+<button onclick="addCustomer()">إضافة عميل</button>
+<div id="custList"></div>
+</div>
+
+<div class="card page hidden" id="page-items">
+<h3>الأصناف</h3>
+<button onclick="addItem()">إضافة صنف</button>
+<div id="itemList"></div>
+</div>
+
+<div class="card page hidden" id="page-route">
+<h3>خط السير اليوم</h3>
+<div id="routeList"></div>
+</div>
+
+<div class="card page hidden" id="page-reports">
+<h3>التقارير</h3>
+<input id="reportDate" type="date">
+<button class="orange" onclick="exportSales()">تصدير تقرير المبيعات إكسيل</button>
+<button class="orange" onclick="exportCollections()">تصدير تقرير التحصيل إكسيل</button>
+</div>
+</div>
+
+<script>
+let reps=JSON.parse(localStorage.getItem('reps')||'[{"code":1,"name":"أحمد"},{"code":2,"name":"سعيد"}]');
+let customers=JSON.parse(localStorage.getItem('customers')||'[]');
+let items=JSON.parse(localStorage.getItem('items')||'[{"code":120,"name":"استربس متبل الوطنية 700جم","price":140},{"code":123,"name":"كفتة لحم الوطنية 700جم","price":65}]');
+let invoices=JSON.parse(localStorage.getItem('invoices')||'[]');
+let collections=JSON.parse(localStorage.getItem('collections')||'[]');
+let visits=JSON.parse(localStorage.getItem('visits')||'{}');
+let user=null,lines=[],currentCustomer=null,collectCustomer=null;
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+function persist(){
+ localStorage.setItem('reps',JSON.stringify(reps));
+ localStorage.setItem('customers',JSON.stringify(customers));
+ localStorage.setItem('items',JSON.stringify(items));
+ localStorage.setItem('invoices',JSON.stringify(invoices));
+ localStorage.setItem('collections',JSON.stringify(collections));
+ localStorage.setItem('visits',JSON.stringify(visits));
+}
+function renderReps(){$('repSelect').innerHTML=reps.map((r,i)=>`<option value="${i}">${r.code} - ${r.name}</option>`).join('')}
+function addRep(){const code=prompt('كود المندوب');if(!code)return;const name=prompt('اسم المندوب');if(!name)return;
+ reps.push({code:Number(code),name});persist();renderReps()}
+function login(){user=reps[Number($('repSelect').value)];user.repNo=user.code;
+ $('loginCard').classList.add('hidden');$('app').classList.remove('hidden');
+ $('who').textContent='المندوب: '+user.code+' - '+user.name;
+ $('reportDate').value=today();renderAll()}
+function logout(){location.reload()}
+function show(p){document.querySelectorAll('.page').forEach(e=>e.classList.add('hidden'));
+ $('page-'+p).classList.remove('hidden');renderAll()}
+function myCustomers(){return customers.filter(c=>String(c.repCode)===String(user.code))}
+function renderCustOptions(){const q=$('custSearch').value.trim();
+ $('custSelect').innerHTML=myCustomers().filter(c=>c.name.includes(q)||String(c.code).includes(q))
+ .map(c=>`<option value="${c.code}">${c.code} - ${c.name}</option>`).join('');pickCustomer()}
+function pickCustomer(){currentCustomer=customers.find(c=>String(c.code)===$('custSelect').value)||null;
+ $('custInfo').innerHTML=currentCustomer?`المديونية الحالية: <b>${currentCustomer.debt||0}</b>`:''}
+function renderItemOptions(){const q=$('itemSearch').value.trim();
+ $('itemSelect').innerHTML=items.filter(i=>i.name.includes(q)||String(i.code).includes(q))
+ .map(i=>`<option value="${i.code}">${i.code} - ${i.name} - ${i.price}</option>`).join('');
+ const it=items.find(i=>String(i.code)===$('itemSelect').value);if(it)$('price').value=it.price}
+$('itemSelect').onchange=()=>{const it=items.find(i=>String(i.code)===$('itemSelect').value);if(it)$('price').value=it.price};
+function netPrice(i){return i.price-(i.cash||0)-i.price*(i.percent||0)/100}
+function addLine(){const it=items.find(i=>String(i.code)===$('itemSelect').value);if(!it)return alert('اختر الصنف');
+ const qty=Number($('qty').value),price=Number($('price').value);
+ if(!(qty>0)||!(price>=0))return alert('اكتب الكمية والسعر');
+ lines.push({code:it.code,name:it.name,qty,price,cash:Number($('cashOffer').value||0),
+  percent:Number($('percentOffer').value||0),total:qty*price});renderLines()}
+function amounts(){const total=lines.reduce((s,i)=>s+i.total,0);
+ const cash=lines.reduce((s,i)=>s+i.qty*(i.cash||0),0);
+ const percent=lines.reduce((s,i)=>s+i.total*(i.percent||0)/100,0);
+ const discount=Number($('discount').value||0);
+ const net=total-cash-percent-discount;
+ return{total,cash,percent,discount,net,paid:Number($('paid').value||0),col:Number($('collectNow').value||0)}}
+function renderLines(){$('linesBody').innerHTML=lines.map((i,x)=>
+ `<tr><td>${i.name}</td><td>${i.qty}</td><td>${i.price}</td><td>${netPrice(i).toFixed(2)}</td>
+ <td>${(i.qty*netPrice(i)).toFixed(2)}</td><td><button class="red" onclick="lines.splice(${x},1);renderLines()">حذف</button></td></tr>`).join('');
+ const a=amounts();
+ $('totals').innerHTML=`الإجمالي: ${a.total.toFixed(2)} | عرض نقدي: ${a.cash.toFixed(2)} | عرض نسبة: ${a.percent.toFixed(2)}<br>الصافي: ${a.net.toFixed(2)}`;}
+function saveInvoice(){if(!currentCustomer)return alert('اختر العميل أولًا');
+ if(!lines.length)return alert('ضيف صنف واحد على الأقل');
+ const a=amounts();
+ const inv={id:Date.now(),date:today(),rep:user.name,repCode:user.repNo,
+  code:currentCustomer.code,customer:currentCustomer.name,items:lines,
+  total:a.total,cashDiscount:a.cash,percentDiscount:a.percent,discount:a.discount,
+  net:a.net,paid:a.paid,collect:a.col,remaining:a.net-a.paid-a.col,
+  prevDebt:currentCustomer.debt||0,
+  debtAfter:(currentCustomer.debt||0)+a.net-a.paid-a.col};
+ currentCustomer.debt=inv.debtAfter;invoices.push(inv);
+ if(a.col>0)collections.push({id:Date.now()+1,date:today(),invoiceDate:today(),
+  rep:user.name,repCode:user.repNo,code:inv.code,customer:inv.customer,
+  amount:a.col,type:'مع فاتورة',debtAfter:inv.debtAfter});
+ visits[today()+'_'+currentCustomer.code]=true;
+ lines=[];$('paid').value=0;$('collectNow').value=0;$('discount').value=0;
+ persist();renderAll();alert('تم حفظ الفاتورة')}
+function renderCollectOptions(){$('colCustSelect').innerHTML=myCustomers()
+ .map(c=>`<option value="${c.code}">${c.code} - ${c.name}</option>`).join('');pickCollect()}
+function pickCollect(){collectCustomer=customers.find(c=>String(c.code)===$('colCustSelect').value)||null;
+ $('colInfo').innerHTML=collectCustomer?`المديونية: <b>${collectCustomer.debt||0}</b>`:'';
+ $('colList').innerHTML=collections.filter(c=>c.date===today())
+ .map(c=>`<p>${c.customer}: ${c.amount} (${c.type})</p>`).join('')}
+function saveCollect(){if(!collectCustomer)return alert('اختر العميل أولًا');
+ const amt=Number($('colAmount').value);if(!(amt>0))return alert('اكتب مبلغ التحصيل');
+ let left=amt,invoiceDate='';
+ invoices.filter(v=>String(v.code)===String(collectCustomer.code)&&(v.remaining||0)>0)
+  .sort((a,b)=>a.id-b.id).forEach(v=>{if(left<=0)return;
+   if(!invoiceDate)invoiceDate=v.date;
+   const take=Math.min(left,v.remaining);v.remaining-=take;left-=take});
+ collectCustomer.debt=(collectCustomer.debt||0)-amt;
+ collections.push({id:Date.now(),date:today(),invoiceDate:invoiceDate||'مديونية سابقة',
+  rep:user.name,repCode:user.repNo,code:collectCustomer.code,customer:collectCustomer.name,
+  amount:amt,type:'تحصيل فقط',debtAfter:collectCustomer.debt});
+ visits[today()+'_'+collectCustomer.code]=true;
+ persist();$('colAmount').value='';renderAll();alert('تم تسجيل التحصيل')}
+function addCustomer(){const code=prompt('كود العميل');if(!code)return;
+ const name=prompt('اسم العميل');if(!name)return;
+ const debt=Number(prompt('المديونية الافتتاحية','0')||0);
+ customers.push({code,name,repCode:user.code,debt});persist();renderAll()}
+function addItem(){const code=prompt('كود الصنف');if(!code)return;
+ const name=prompt('اسم الصنف');if(!name)return;
+ const price=Number(prompt('السعر','0')||0);
+ items.push({code:Number(code),name,price});persist();renderAll()}
+function renderLists(){
+ $('custList').innerHTML=myCustomers().map(c=>`<p>${c.code} - ${c.name} | مديونية: ${c.debt||0}</p>`).join('')||'مفيش عملاء';
+ $('itemList').innerHTML=items.map(i=>`<p>${i.code} - ${i.name} | ${i.price}</p>`).join('');
+ $('routeList').innerHTML=myCustomers().map(c=>
+  `<p>${visits[today()+'_'+c.code]?'✅':'⬜'} ${c.code} - ${c.name} | مديونية: ${c.debt||0}</p>`).join('')||'مفيش عملاء في خط السير';}
+function saveFile(name,html){const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob(['\ufeff'+html],{type:'application/vnd.ms-excel'}));
+ a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function excel(name,head,rows){
+ const html='<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head>'+
+ '<body dir="rtl"><table border="1"><tr>'+
+ head.map(h=>`<th style="background:#ffff00">${h}</th>`).join('')+'</tr>'+
+ rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')+
+ '</table></body></html>';saveFile(name,html)}
+function exportSales(){const d=$('reportDate').value||today();const rows=[];
+ invoices.filter(v=>v.date===d).forEach(v=>v.items.forEach(i=>{const np=netPrice(i);
+  rows.push([v.date,v.repCode||'',v.rep,v.code,v.customer,i.code||'',i.name,i.qty,i.price,
+   i.cash||0,(i.percent||0)+'%',Number(np.toFixed(2)),
+   Number((i.qty*np).toFixed(2)),i.total])}));
+ if(!rows.length)return alert('مفيش مبيعات في اليوم ده');
+ excel('تقرير-المبيعات-'+d+'.xls',
+ ['تاريخ الفاتورة','كود المندوب','اسم المندوب','كود العميل','اسم العميل','كود الصنف','اسم الصنف','الكمية','السعر','عرض نقدي','عرض نسبة %','صافي سعر','قيمة المبيعات صافي سعر','قيمة المبيعات أساسي سعر'],rows)}
+function exportCollections(){const d=$('reportDate').value||today();
+ const col=collections.filter(c=>c.date===d);
+ if(!col.length)return alert('مفيش تحصيل في اليوم ده');
+ const rows=col.map(c=>[c.date,c.invoiceDate||'',c.repCode||'',c.rep,c.code,c.customer,
+  c.amount,c.type||'',c.debtAfter!=null?c.debtAfter:'']);
+ rows.push(['الإجمالي','','','','','',col.reduce((s,c)=>s+c.amount,0),'','']);
+ excel('تقرير-التحصيل-'+d+'.xls',
+ ['تاريخ التحصيل','تاريخ الفاتورة المحصل منها','كود المندوب','اسم المندوب','كود العميل','اسم العميل','مبلغ التحصيل','نوع التحصيل','المديونية بعد التحصيل'],rows)}
+function renderAll(){if(!user)return;renderCustOptions();renderItemOptions();
+ renderLines();renderCollectOptions();renderLists()}
+renderReps();persist();
+</script>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
