@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html_content = """<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -270,12 +270,89 @@
     }
     .status-box.error { background: var(--danger-soft); color: var(--danger); }
 
-    /* مودال تسجيل الدخول */
+    /* مودال تسجيل الدخول الجذاب */
     .login-overlay {
-      position: fixed; inset: 0; z-index: 99;
-      background: linear-gradient(145deg, #134625, #2e7d32);
-      display: flex; align-items: center; justify-content: center;
-      padding: 18px;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background:
+        radial-gradient(circle at top right, rgba(221, 162, 46, 0.22), transparent 42%),
+        linear-gradient(155deg, #0f3d20 0%, #1f6f3b 58%, #2e7d32 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 22px 50px rgba(8, 28, 15, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+    .login-header {
+      text-align: center;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .login-emblem {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 12px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #16542c, #388e3c);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      font-weight: 900;
+      box-shadow: 0 10px 24px rgba(22, 84, 44, 0.28);
+    }
+    .login-title {
+      margin: 0;
+      color: #144d28;
+      font-size: 18.5px;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+    .login-owner {
+      margin-top: 4px;
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .role-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--primary-soft);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+    .role-pill {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      padding: 10px 8px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .role-pill.active {
+      background: #ffffff;
+      color: #144d28;
+      box-shadow: 0 4px 12px rgba(20, 77, 40, 0.14);
+    }
+    .login-note {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
     }
 
     /* الشريط السفلي */
@@ -305,33 +382,35 @@
 <body>
 
   <!-- شاشة تسجيل الدخول -->
-  <div id="loginModal" class="login-overlay">
-    <div class="card" style="width:100%;max-width:410px;margin:0;">
-      <div style="text-align:center;margin-bottom:14px;">
-        <div class="brand-logo" style="margin:0 auto 8px;background:var(--primary-soft);color:var(--primary);border-color:var(--border);">ر</div>
-        <h2 style="margin:0;color:var(--primary);font-size:18px;">الروضة لتجارة والتوزيع والدواجن</h2>
-        <small style="color:var(--muted);display:block;margin-top:3px;">إدارة عبدالرحيم الأنصاري • تسجيل الدخول</small>
+  <div id="loginModal" class="login-overlay" role="dialog" aria-modal="true">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-emblem">ر</div>
+        <h2 class="login-title">الروضة لتجارة والتوزيع والدواجن</h2>
+        <div class="login-owner">إدارة عبدالرحيم الأنصاري</div>
       </div>
 
-      <div class="field">
-        <label>نوع الحساب</label>
-        <select id="loginRole" onchange="toggleAdminPinField()">
-          <option value="rep">مندوب مبيعات</option>
-          <option value="admin">مدير النظام</option>
-        </select>
+      <div class="role-switch">
+        <button type="button" id="pillRep" class="role-pill active" onclick="selectLoginRole('rep')">مندوب مبيعات</button>
+        <button type="button" id="pillAdmin" class="role-pill" onclick="selectLoginRole('admin')">مدير النظام</button>
       </div>
 
-      <div class="field" id="loginRepWrap">
-        <label>اسم المندوب</label>
-        <input id="loginRepName" placeholder="مثال: احمد" />
+      <div id="loginRepBox" class="field">
+        <label for="loginRepName">اسم المندوب *</label>
+        <input id="loginRepName" placeholder="مثال: أحمد محمود" autocomplete="name" />
+        <div style="height:10px;"></div>
+        <label for="loginRepPin">كلمة سر المندوب *</label>
+        <input id="loginRepPin" type="password" inputmode="numeric" placeholder="الافتراضي: 0000" autocomplete="current-password" />
       </div>
 
-      <div class="field" id="loginPinWrap" style="display:none;">
-        <label>رمز مرور المدير</label>
-        <input id="loginPin" type="password" inputmode="numeric" placeholder="الافتراضي: 1234" />
+      <div id="loginAdminBox" class="field" style="display:none;">
+        <label for="loginPin">رمز مرور المدير *</label>
+        <input id="loginPin" type="password" inputmode="numeric" placeholder="الرمز الافتراضي: 1234" autocomplete="current-password" />
       </div>
 
-      <button class="btn btn-primary btn-block" onclick="doLogin()">دخول</button>
+      <button type="button" id="loginSubmitBtn" class="btn btn-primary btn-block" onclick="doLogin()">تسجيل الدخول</button>
+      <div class="login-note" id="loginErrorMsg" style="color:var(--danger);font-weight:700;display:none;"></div>
+      <div class="login-note">البيانات محفوظة محلياً • دخول إجباري بكلمة سر</div>
     </div>
   </div>
 
@@ -434,7 +513,7 @@
       </div>
     </section>
 
-    <!-- 3. الفواتير (الشكل الجذاب) -->
+    <!-- 3. الفواتير -->
     <section id="invoices" class="screen">
       <div class="card">
         <div class="invoice-banner">
@@ -584,9 +663,12 @@
 
       <div class="card">
         <h3 class="card-title">إعدادات المدير</h3>
-        <div class="grid-2">
-          <button class="btn btn-outline" onclick="changeAdminPin()">تغيير رمز المدير</button>
-          <button class="btn btn-danger" onclick="resetAllData()">إعادة ضبط البيانات</button>
+        <div style="display:grid;gap:9px;">
+          <div class="grid-2">
+            <button class="btn btn-outline" onclick="changeAdminPin()">تغيير رمز المدير</button>
+            <button class="btn btn-outline" onclick="setRepPinByAdmin()">كلمة سر مندوب</button>
+          </div>
+          <button class="btn btn-danger btn-block" onclick="resetAllData()">إعادة ضبط البيانات</button>
         </div>
       </div>
     </section>
@@ -606,6 +688,7 @@
     const STORAGE_KEY = "alrawda_sales_data_v4";
     const SESSION_KEY = "alrawda_session_v1";
     const ADMIN_PIN_KEY = "alrawda_admin_pin_v1";
+    const REP_PINS_KEY = "alrawda_rep_pins_v1";
 
     const defaultState = {
       customers: [
@@ -624,17 +707,30 @@
     let pendingImportRows = [];
     let draftInvoiceItems = [];
     let autoCodeTouched = false;
+    let memorySession = null;
+    let memoryRepPins = null;
+    let selectedLoginRole = "rep";
+
+    function safeGet(key) {
+      try { return window.localStorage ? window.localStorage.getItem(key) : null; } catch (e) { return null; }
+    }
+    function safeSet(key, val) {
+      try { if (window.localStorage) window.localStorage.setItem(key, val); } catch (e) {}
+    }
+    function safeRemove(key) {
+      try { if (window.localStorage) window.localStorage.removeItem(key); } catch (e) {}
+    }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = safeGet(STORAGE_KEY);
         if (raw) return { ...defaultState, ...JSON.parse(raw) };
       } catch (e) {}
       return JSON.parse(JSON.stringify(defaultState));
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      safeSet(STORAGE_KEY, JSON.stringify(state));
     }
 
     function fmt(n) {
@@ -650,34 +746,103 @@
       return isNaN(n) ? 0 : n;
     }
 
-    /* الجلسة وصلاحيات المدير */
-    function getSession() {
-      try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { return null; }
+    /* الجلسة وصلاحيات المدير وكلمات سر المندوبين */
+    function readSession() {
+      if (memorySession && memorySession.role) return memorySession;
+      try {
+        const raw = safeGet(SESSION_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.role) {
+            memorySession = parsed;
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return null;
     }
-    function getAdminPin() { return localStorage.getItem(ADMIN_PIN_KEY) || "1234"; }
-    function isAdmin() { return getSession()?.role === "admin"; }
 
-    function toggleAdminPinField() {
-      const isAdm = document.getElementById("loginRole").value === "admin";
-      document.getElementById("loginPinWrap").style.display = isAdm ? "block" : "none";
-      document.getElementById("loginRepWrap").style.display = isAdm ? "none" : "block";
+    function writeSession(sessionObj) {
+      memorySession = sessionObj;
+      if (sessionObj) safeSet(SESSION_KEY, JSON.stringify(sessionObj));
+      else safeRemove(SESSION_KEY);
+    }
+
+    function readAdminPin() {
+      return safeGet(ADMIN_PIN_KEY) || "1234";
+    }
+
+    function readRepPins() {
+      if (memoryRepPins) return memoryRepPins;
+      try {
+        const raw = safeGet(REP_PINS_KEY);
+        memoryRepPins = raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        memoryRepPins = {};
+      }
+      return memoryRepPins || {};
+    }
+
+    function writeRepPins(map) {
+      memoryRepPins = map || {};
+      safeSet(REP_PINS_KEY, JSON.stringify(memoryRepPins));
+    }
+
+    function getExpectedRepPin(repName) {
+      const pins = readRepPins();
+      const clean = String(repName || "").trim();
+      const exactKey = Object.keys(pins).find(k => k.trim().toLowerCase() === clean.toLowerCase());
+      return (exactKey ? pins[exactKey] : pins["*"]) || "0000";
+    }
+
+    function isAdmin() { return readSession()?.role === "admin"; }
+
+    function selectLoginRole(role) {
+      selectedLoginRole = role === "admin" ? "admin" : "rep";
+      document.getElementById("pillRep")?.classList.toggle("active", selectedLoginRole === "rep");
+      document.getElementById("pillAdmin")?.classList.toggle("active", selectedLoginRole === "admin");
+      document.getElementById("loginRepBox").style.display = selectedLoginRole === "rep" ? "block" : "none";
+      document.getElementById("loginAdminBox").style.display = selectedLoginRole === "admin" ? "block" : "none";
+      const err = document.getElementById("loginErrorMsg");
+      if (err) err.style.display = "none";
+    }
+
+    function showLoginError(msg) {
+      const err = document.getElementById("loginErrorMsg");
+      if (!err) return alert(msg);
+      err.textContent = msg;
+      err.style.display = "block";
     }
 
     function doLogin() {
-      const role = document.getElementById("loginRole").value;
-      if (role === "admin") {
-        const pin = (document.getElementById("loginPin").value || "").trim();
-        if (pin !== getAdminPin()) return alert("رمز مرور المدير غير صحيح");
-        localStorage.setItem(SESSION_KEY, JSON.stringify({ role: "admin", name: "المدير" }));
+      if (selectedLoginRole === "admin") {
+        const pin = String(document.getElementById("loginPin")?.value || "").trim();
+        if (pin !== String(readAdminPin()).trim()) {
+          showLoginError("رمز مرور المدير غير صحيح (الافتراضي 1234)");
+          return;
+        }
+        writeSession({ role: "admin", name: "المدير" });
       } else {
-        const name = (document.getElementById("loginRepName").value || "").trim() || "مندوب";
-        localStorage.setItem(SESSION_KEY, JSON.stringify({ role: "rep", name }));
+        const name = String(document.getElementById("loginRepName")?.value || "").trim();
+        const repPin = String(document.getElementById("loginRepPin")?.value || "").trim();
+        if (!name) return showLoginError("يرجى إدخال اسم المندوب");
+        if (!repPin) return showLoginError("يرجى إدخال كلمة سر المندوب");
+        if (repPin !== String(getExpectedRepPin(name)).trim()) {
+          showLoginError("كلمة سر المندوب غير صحيحة (الافتراضي 0000)");
+          return;
+        }
+        writeSession({ role: "rep", name });
       }
       applySession();
     }
 
     function logout() {
-      localStorage.removeItem(SESSION_KEY);
+      writeSession(null);
+      const pin = document.getElementById("loginPin");
+      const repPin = document.getElementById("loginRepPin");
+      if (pin) pin.value = "";
+      if (repPin) repPin.value = "";
+      selectLoginRole("rep");
       applySession();
     }
 
@@ -685,16 +850,29 @@
       if (isAdmin()) return actionFn();
       const pin = prompt("هذا الإجراء يتطلب رمز مرور المدير:");
       if (pin === null) return;
-      if (pin.trim() === getAdminPin()) return actionFn();
+      if (pin.trim() === String(readAdminPin()).trim()) return actionFn();
       alert("رمز المدير غير صحيح");
     }
 
     function changeAdminPin() {
       requireAdmin(() => {
-        const nextPin = prompt("أدخل رمز المدير الجديد (4 أرقام على الأقل):");
-        if (!nextPin || nextPin.trim().length < 4) return alert("رمز غير صالح");
-        localStorage.setItem(ADMIN_PIN_KEY, nextPin.trim());
+        const nextPin = (prompt("أدخل رمز المدير الجديد (4 أرقام على الأقل):") || "").trim();
+        if (nextPin.length < 4) return alert("رمز غير صالح");
+        safeSet(ADMIN_PIN_KEY, nextPin);
         alert("تم تحديث رمز المدير بنجاح");
+      });
+    }
+
+    function setRepPinByAdmin() {
+      requireAdmin(() => {
+        const repName = (prompt("أدخل اسم المندوب (أو * لتعيين رمز عام لكل المندوبين):") || "").trim();
+        if (!repName) return;
+        const nextPin = (prompt(`أدخل كلمة السر الجديدة للمندوب (${repName}) — 4 أحرف/أرقام على الأقل:`) || "").trim();
+        if (nextPin.length < 4) return alert("كلمة السر يجب أن تكون 4 أحرف/أرقام على الأقل");
+        const pins = readRepPins();
+        pins[repName] = nextPin;
+        writeRepPins(pins);
+        alert(`تم حفظ كلمة سر المندوب (${repName}) بنجاح`);
       });
     }
 
@@ -711,13 +889,15 @@
     function applySession() {
       const modal = document.getElementById("loginModal");
       const badge = document.getElementById("userBadge");
-      const session = getSession();
-      if (!session) {
-        modal.style.display = "flex";
+      const session = readSession();
+      if (!modal) return;
+      if (!session || !session.role) {
+        modal.style.setProperty("display", "flex", "important");
+        if (badge) badge.textContent = "ضيف";
         return;
       }
-      modal.style.display = "none";
-      badge.textContent = session.role === "admin" ? "مدير" : `مندوب: ${session.name}`;
+      modal.style.setProperty("display", "none", "important");
+      if (badge) badge.textContent = session.role === "admin" ? "مدير" : `مندوب: ${session.name}`;
     }
 
     /* التنقل */
@@ -797,7 +977,7 @@
 
       if (show) {
         autoCodeTouched = false;
-        const session = getSession();
+        const session = readSession();
         const repInput = document.getElementById("newCustRep");
         const codeInput = document.getElementById("newCustCode");
         if (session?.role === "rep" && !repInput.value.trim()) repInput.value = session.name || "";
@@ -807,7 +987,7 @@
     }
 
     function saveNewCustomer() {
-      const session = getSession();
+      const session = readSession();
       const nameEl = document.getElementById("newCustName");
       const name = (nameEl.value || "").trim();
       if (!name) return alert("يرجى إدخال اسم العميل");
@@ -820,4 +1000,508 @@
       state.customers.unshift({
         code,
         name,
-        area: (document.getElementById("newCustArea
+        area: (document.getElementById("newCustArea").value || "").trim(),
+        phone: String(document.getElementById("newCustPhone").value || "").trim(),
+        route: (document.getElementById("newCustRoute").value || "").trim(),
+        rep,
+        balance: parseNum(document.getElementById("newCustBalance").value)
+      });
+      saveState();
+
+      ["newCustCode","newCustName","newCustArea","newCustPhone","newCustRoute","newCustRep"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("newCustBalance").value = "0";
+      toggleAddCustomer(false);
+      refreshAll();
+      alert(`تم حفظ العميل (${name}) بكود: ${code}`);
+    }
+
+    function renderRouteFilter() {
+      const sel = document.getElementById("routeFilter");
+      const current = sel.value || "all";
+      const routes = [...new Set((state.customers || []).map(c => (c.route || "").trim()).filter(Boolean))];
+      sel.innerHTML = `<option value="all">كل خطوط السير</option>` + routes.map(r => `<option value="${r}">${r}</option>`).join("");
+      sel.value = routes.includes(current) ? current : "all";
+    }
+
+    function setCustFilter(f, btn) {
+      currentCustFilter = f;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderCustomers();
+    }
+
+    function collectPayment(index) {
+      const c = state.customers[index];
+      const val = prompt(`تحصيل مبلغ من ${c.name} (الرصيد الحالي: ${c.balance}):`, c.balance);
+      if (val === null) return;
+      const amount = parseNum(val);
+      if (amount <= 0) return;
+      c.balance = Math.max(0, Number(c.balance || 0) - amount);
+      state.collections = state.collections || [];
+      state.collections.push({
+        date: new Date().toLocaleDateString("ar-EG"),
+        code: c.code || "",
+        customer: c.name,
+        route: c.route || "",
+        rep: c.rep || readSession()?.name || "",
+        amount,
+        source: "تحصيل"
+      });
+      saveState();
+      refreshAll();
+    }
+
+    function renderCustomers() {
+      const q = (document.getElementById("custSearch")?.value || "").trim().toLowerCase();
+      const routeVal = document.getElementById("routeFilter")?.value || "all";
+      const list = document.getElementById("customersList");
+
+      const filtered = state.customers
+        .map((c, idx) => ({ ...c, idx }))
+        .filter(c => {
+          const matchQ = !q || `${c.code || ""} ${c.name} ${c.area || ""} ${c.phone || ""} ${c.route || ""} ${c.rep || ""}`.toLowerCase().includes(q);
+          const matchR = routeVal === "all" || (c.route || "").trim() === routeVal;
+          const matchF = currentCustFilter === "all" || (currentCustFilter === "due" ? c.balance > 0 : c.balance <= 0);
+          return matchQ && matchR && matchF;
+        });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="item-meta" style="text-align:center;padding:16px;">لا توجد نتائج مطابقة</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(c => `
+        <div class="item-card">
+          <div class="item-head">
+            <div>
+              <div class="item-title">${c.name}</div>
+              <div class="item-meta">
+                ${c.code ? `🔢 ${c.code} • ` : ""}📍 ${c.area || "-"} • 📞 ${c.phone || "-"}<br/>
+                ${c.route ? `🚚 ${c.route}` : "🚚 -"} ${c.rep ? `• 👤 ${c.rep}` : ""}
+              </div>
+            </div>
+            <span class="badge ${c.balance > 0 ? 'badge-due' : 'badge-ok'}">${c.balance > 0 ? `آجل: ${fmt(c.balance)}` : "خالص"}</span>
+          </div>
+          <div class="grid-2" style="margin-top:10px;">
+            <button class="btn btn-primary btn-sm" onclick="collectPayment(${c.idx})">تحصيل مبلغ</button>
+            <button class="btn btn-outline btn-sm" onclick="openInvoiceFor('${c.name.replace(/'/g, "\\'")}')">فاتورة جديدة</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openInvoiceFor(name) {
+      openScreen("invoices");
+      document.getElementById("invCustomer").value = name;
+      showSelectedCustomerInfo();
+    }
+
+    /* 3. الفواتير */
+    function renderInvoiceSelectors() {
+      const cSel = document.getElementById("invCustomer");
+      const pSel = document.getElementById("invProduct");
+      const prevC = cSel.value;
+      cSel.innerHTML = state.customers.map(c => `<option value="${c.name}">${c.name}${c.route ? ` (${c.route})` : ""}</option>`).join("");
+      if (prevC && state.customers.some(c => c.name === prevC)) cSel.value = prevC;
+
+      pSel.innerHTML = state.prices.map((p, i) =>
+        `<option value="${i}">${p.brand ? `[${p.brand}] ` : ""}${p.name} — ${fmt(p.price)} ج.م</option>`
+      ).join("");
+
+      showSelectedCustomerInfo();
+      fillProductPrice();
+      renderDraftInvoice();
+    }
+
+    function showSelectedCustomerInfo() {
+      const name = document.getElementById("invCustomer").value;
+      const c = state.customers.find(x => x.name === name);
+      const box = document.getElementById("invCustInfo");
+      if (!c) { box.textContent = ""; return; }
+      box.textContent = `الكود: ${c.code || "-"} | خط السير: ${c.route || "-"} | المندوب: ${c.rep || "-"} | الرصيد الحالي: ${fmt(c.balance)} ج.م`;
+    }
+
+    function fillProductPrice() {
+      const p = state.prices[document.getElementById("invProduct").value];
+      if (p) document.getElementById("invPrice").value = p.price;
+      updateLinePreview();
+    }
+
+    function updateLinePreview() {
+      const qty = parseNum(document.getElementById("invQty")?.value);
+      const price = parseNum(document.getElementById("invPrice")?.value);
+      document.getElementById("invLinePreview").textContent = `${fmt(qty * price)} ج.م`;
+    }
+
+    function addInvoiceItem() {
+      const p = state.prices[document.getElementById("invProduct").value];
+      if (!p) return;
+      const qty = parseNum(document.getElementById("invQty").value);
+      const price = parseNum(document.getElementById("invPrice").value);
+      if (qty <= 0 || price <= 0) return;
+      draftInvoiceItems.push({ code: p.code || "", brand: p.brand || "", name: p.name, qty, price, total: qty * price });
+      renderDraftInvoice();
+    }
+
+    function removeInvoiceItem(i) {
+      draftInvoiceItems.splice(i, 1);
+      renderDraftInvoice();
+    }
+
+    function renderDraftInvoice() {
+      const body = document.getElementById("invItemsBody");
+      document.getElementById("invNumberBadge").textContent = `#INV-${(state.invoices?.length || 0) + 1}`;
+      document.getElementById("invDateText").textContent = `التاريخ: ${new Date().toLocaleDateString("ar-EG")}`;
+
+      if (!draftInvoiceItems.length) {
+        body.innerHTML = `<div class="item-meta" style="text-align:center;padding:12px;">لم يتم إضافة أصناف بعد</div>`;
+      } else {
+        body.innerHTML = draftInvoiceItems.map((it, i) => `
+          <div class="line-item">
+            <div>
+              <div class="line-name">${it.name}</div>
+              <div class="line-meta">${it.brand ? `${it.brand} • ` : ""}${it.qty} × ${fmt(it.price)} ج.م</div>
+            </div>
+            <div class="line-right">
+              <strong>${fmt(it.total)} ج.م</strong>
+              <button class="btn btn-danger btn-sm no-print" onclick="removeInvoiceItem(${i})">×</button>
+            </div>
+          </div>
+        `).join("");
+      }
+      updateInvoiceSummary();
+    }
+
+    function updateInvoiceSummary() {
+      const subtotal = draftInvoiceItems.reduce((a, x) => a + x.total, 0);
+      const discount = parseNum(document.getElementById("invDiscount")?.value);
+      const net = Math.max(0, subtotal - discount);
+      const paid = parseNum(document.getElementById("invPaid")?.value);
+      const due = Math.max(0, net - paid);
+
+      document.getElementById("sumSubtotal").textContent = `${fmt(subtotal)} ج.م`;
+      document.getElementById("sumDiscount").textContent = `${fmt(discount)} ج.م`;
+      document.getElementById("sumNet").textContent = `${fmt(net)} ج.م`;
+      document.getElementById("sumPaidView").textContent = `${fmt(paid)} ج.م`;
+      document.getElementById("sumDue").textContent = `${fmt(due)} ج.م`;
+
+      const badge = document.getElementById("invStatusBadge");
+      badge.textContent = net === 0 ? "مسودة" : (due === 0 ? "نقدي / خالص" : "آجل");
+      badge.className = `badge ${due === 0 ? "badge-ok" : "badge-due"}`;
+    }
+
+    function saveInvoice(shareWhatsApp = false) {
+      const customer = document.getElementById("invCustomer").value;
+      if (!customer || !draftInvoiceItems.length) return alert("اختر العميل وأضف صنفاً واحداً على الأقل");
+
+      const subtotal = draftInvoiceItems.reduce((a, x) => a + x.total, 0);
+      const discount = parseNum(document.getElementById("invDiscount").value);
+      const net = Math.max(0, subtotal - discount);
+      const paid = parseNum(document.getElementById("invPaid").value);
+      const due = Math.max(0, net - paid);
+      const dateStr = new Date().toLocaleDateString("ar-EG");
+      const target = state.customers.find(c => c.name === customer);
+
+      state.invoices.push({
+        customer,
+        items: [...draftInvoiceItems],
+        total: subtotal,
+        discount,
+        net,
+        paid,
+        due,
+        date: dateStr
+      });
+
+      if (target) target.balance = Number(target.balance || 0) + due;
+
+      if (paid > 0) {
+        state.collections = state.collections || [];
+        state.collections.push({
+          date: dateStr,
+          code: target?.code || "",
+          customer,
+          route: target?.route || "",
+          rep: target?.rep || readSession()?.name || "",
+          amount: paid,
+          source: "فاتورة"
+        });
+      }
+
+      saveState();
+
+      if (shareWhatsApp) {
+        const lines = [
+          `*الروضة لتجارة والتوزيع والدواجن*`,
+          `_إدارة عبدالرحيم الأنصاري_`,
+          `العميل: ${customer}`,
+          `التاريخ: ${dateStr}`,
+          `----------------`,
+          ...draftInvoiceItems.map(it => `• ${it.name} (${it.qty} × ${it.price}) = ${it.total.toFixed(2)} ج.م`),
+          `----------------`,
+          `الإجمالي: ${subtotal.toFixed(2)} ج.م`,
+          discount > 0 ? `الخصم: ${discount.toFixed(2)} ج.م` : null,
+          `الصافي: ${net.toFixed(2)} ج.م`,
+          `المدفوع: ${paid.toFixed(2)} ج.م`,
+          `المتبقي (آجل): ${due.toFixed(2)} ج.م`
+        ].filter(Boolean).join("\\n");
+        const phone = (target?.phone || "").replace(/\\D/g, "");
+        const url = phone
+          ? `https://wa.me/${phone.startsWith("0") ? "2" + phone : phone}?text=${encodeURIComponent(lines)}`
+          : `https://wa.me/?text=${encodeURIComponent(lines)}`;
+        window.open(url, "_blank");
+      }
+
+      draftInvoiceItems = [];
+      document.getElementById("invDiscount").value = "0";
+      document.getElementById("invPaid").value = "0";
+      renderDraftInvoice();
+      refreshAll();
+      alert("تم حفظ الفاتورة وتحديث الرصيد والتحصيل بنجاح");
+    }
+
+    /* 4. الاستيراد */
+    function switchImportTab(type) {
+      currentImportType = type;
+      pendingImportRows = [];
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === type));
+      if (type === "customers") {
+        document.getElementById("dzTitle").textContent = "اضغط لاختيار ملف قاعدة العملاء (.csv)";
+        document.getElementById("dzSubtitle").textContent = "الأعمدة: كود العميل | اسم العميل | العنوان | رقم الهاتف | خط السير | اسم المندوب";
+      } else {
+        document.getElementById("dzTitle").textContent = "اضغط لاختيار ملف قائمة الأسعار (.csv)";
+        document.getElementById("dzSubtitle").textContent = "الأعمدة: كود الصنف | البراند | اسم الصنف | السعر";
+      }
+      document.getElementById("previewWrap").style.display = "none";
+      document.getElementById("importStatus").style.display = "none";
+      document.getElementById("confirmImportBtn").disabled = true;
+      document.getElementById("importFileInput").value = "";
+    }
+
+    function parseCSVLine(line, sep) {
+      const out = [];
+      let cur = "", inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') { inQuotes = !inQuotes; continue; }
+        if (ch === sep && !inQuotes) { out.push(cur.trim()); cur = ""; }
+        else cur += ch;
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    function showImportStatus(msg, isError = false) {
+      const box = document.getElementById("importStatus");
+      box.textContent = msg;
+      box.className = "status-box" + (isError ? " error" : "");
+      box.style.display = "block";
+    }
+
+    function handleImportFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const text = String(e.target.result || "").replace(/^\\uFEFF/, "").trim();
+          if (!text) throw new Error("الملف فارغ");
+
+          if (file.name.toLowerCase().endsWith(".json") || text.startsWith("[") || text.startsWith("{")) {
+            const parsed = JSON.parse(text);
+            pendingImportRows = Array.isArray(parsed)
+              ? parsed
+              : (currentImportType === "customers" ? parsed.customers : parsed.prices) || [];
+          } else {
+            const rawLines = text.split(/\\r?\\n/).filter(l => l.trim().length > 0);
+            const lines = rawLines.filter(l => !l.includes("قاعدة العملاء") && !l.includes("قائمة الأسعار"));
+            if (!lines.length) throw new Error("لا توجد صفوف صالحة");
+
+            const sep = (lines[0].split(";").length > lines[0].split(",").length) ? ";" : ",";
+            const firstCols = parseCSVLine(lines[0], sep).map(s => s.toLowerCase());
+            const hasHeader = firstCols.some(h => ["كود","اسم","الاسم","العنوان","السعر","البراند","name","code","price"].some(k => h.includes(k)));
+            const dataLines = hasHeader ? lines.slice(1) : lines;
+
+            pendingImportRows = dataLines.map(line => {
+              const cols = parseCSVLine(line, sep);
+              if (currentImportType === "customers") {
+                return {
+                  code: String(cols[0] || "").trim(),
+                  name: String(cols[1] || "").trim(),
+                  area: String(cols[2] || "").trim(),
+                  phone: String(cols[3] || "").trim(),
+                  route: String(cols[4] || "").trim(),
+                  rep: String(cols[5] || "").trim(),
+                  balance: 0
+                };
+              }
+              return {
+                code: String(cols[0] || "").trim(),
+                brand: String(cols[1] || "").trim(),
+                name: String(cols[2] || "").trim(),
+                price: parseNum(cols[3])
+              };
+            }).filter(r => r.name);
+          }
+
+          if (!pendingImportRows.length) throw new Error("لم يتم العثور على بيانات مطابقة");
+          renderImportPreview();
+          showImportStatus(`تم قراءة ${pendingImportRows.length} سجل من "${file.name}" — راجع المعاينة واضغط تأكيد.`);
+          document.getElementById("confirmImportBtn").disabled = false;
+        } catch (err) {
+          pendingImportRows = [];
+          document.getElementById("previewWrap").style.display = "none";
+          document.getElementById("confirmImportBtn").disabled = true;
+          showImportStatus("تعذر قراءة الملف: " + err.message, true);
+        }
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function renderImportPreview() {
+      const head = document.getElementById("previewHead");
+      const body = document.getElementById("previewBody");
+      const sample = pendingImportRows.slice(0, 6);
+
+      if (currentImportType === "customers") {
+        head.innerHTML = "<tr><th>كود العميل</th><th>اسم العميل</th><th>العنوان</th><th>رقم الهاتف</th><th>خط السير</th><th>اسم المندوب</th></tr>";
+        body.innerHTML = sample.map(r => `
+          <tr><td>${r.code || "-"}</td><td>${r.name}</td><td>${r.area || "-"}</td><td>${r.phone || "-"}</td><td>${r.route || "-"}</td><td>${r.rep || "-"}</td></tr>
+        `).join("");
+      } else {
+        head.innerHTML = "<tr><th>كود الصنف</th><th>البراند</th><th>اسم الصنف</th><th>السعر</th></tr>";
+        body.innerHTML = sample.map(r => `
+          <tr><td>${r.code || "-"}</td><td>${r.brand || "-"}</td><td>${r.name}</td><td>${fmt(r.price)}</td></tr>
+        `).join("");
+      }
+      document.getElementById("previewWrap").style.display = "block";
+    }
+
+    function confirmImport() {
+      requireAdmin(() => {
+        if (!pendingImportRows.length) return;
+        let added = 0, updated = 0;
+
+        if (currentImportType === "customers") {
+          pendingImportRows.forEach(r => {
+            const idx = state.customers.findIndex(c => (r.code && c.code === r.code) || c.name === r.name);
+            if (idx >= 0) {
+              state.customers[idx] = { ...state.customers[idx], ...r, balance: state.customers[idx].balance || 0 };
+              updated++;
+            } else { state.customers.push(r); added++; }
+          });
+        } else {
+          pendingImportRows.forEach(r => {
+            const idx = state.prices.findIndex(p => (r.code && p.code === r.code) || p.name === r.name);
+            if (idx >= 0) { state.prices[idx] = { ...state.prices[idx], ...r }; updated++; }
+            else { state.prices.push(r); added++; }
+          });
+        }
+
+        saveState();
+        refreshAll();
+        pendingImportRows = [];
+        document.getElementById("previewWrap").style.display = "none";
+        document.getElementById("confirmImportBtn").disabled = true;
+        showImportStatus(`تم الاعتماد بنجاح ✅ (إضافة: ${added} • تحديث: ${updated})`);
+      });
+    }
+
+    function renderPricesTable() {
+      document.getElementById("pricesTableBody").innerHTML = state.prices.map(p =>
+        `<tr><td>${p.code || "-"}</td><td>${p.brand || "-"}</td><td>${p.name}</td><td>${fmt(p.price)} ج.م</td></tr>`
+      ).join("");
+    }
+
+    /* 5. التقارير والتصدير */
+    function renderReports() {
+      document.getElementById("repCustomers").textContent = state.customers.length;
+      document.getElementById("repInvoices").textContent = state.invoices.length;
+      const debt = state.customers.reduce((a, c) => a + Number(c.balance || 0), 0);
+      document.getElementById("repDebt").textContent = fmt(debt);
+    }
+
+    function downloadFile(filename, content, mime) {
+      if (window.Android && typeof window.Android.shareFile === "function") {
+        try { window.Android.shareFile(filename, content, mime); return; } catch (e) {}
+      }
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadTemplate() {
+      if (currentImportType === "customers") {
+        downloadFile(
+          "customers_template.csv",
+          "\\uFEFFكود العميل,اسم العميل,العنوان,رقم الهاتف,خط السير,اسم المندوب\\n100,الاورمان,الدابابيه ٢٧/١٠,\\"01111\\",اسنا,احمد\\n",
+          "text/csv;charset=utf-8"
+        );
+      } else {
+        downloadFile(
+          "prices_template.csv",
+          "\\uFEFFكود الصنف,البراند,اسم الصنف,السعر\\n100,فريشات,\\"فراخ فريش - ٩٠٠*٩٥٠ كجم\\",100\\n",
+          "text/csv;charset=utf-8"
+        );
+      }
+    }
+
+    function exportSalesCSV() {
+      const header = "التاريخ,كود العميل,العميل,خط السير,المندوب,الإجمالي,الخصم,الصافي,المدفوع,المتبقي";
+      const rows = (state.invoices || []).map(inv => {
+        const cust = (state.customers || []).find(c => c.name === inv.customer) || {};
+        const total = Number(inv.total ?? inv.net ?? 0);
+        const discount = Number(inv.discount || 0);
+        const net = Number(inv.net ?? total);
+        const paid = Number(inv.paid || 0);
+        const due = Math.max(0, net - paid);
+        return `"${inv.date || ''}","${cust.code || ''}","${inv.customer || ''}","${cust.route || ''}","${cust.rep || ''}",${total},${discount},${net},${paid},${due}`;
+      });
+      downloadFile("alrawda_sales_report.csv", "\\uFEFF" + [header, ...rows].join("\\n"), "text/csv;charset=utf-8");
+    }
+
+    function exportCollectionsCSV() {
+      const header = "التاريخ,كود العميل,العميل,خط السير,المندوب,المبلغ المحصل,النوع";
+      const rows = (state.collections || []).map(col =>
+        `"${col.date || ''}","${col.code || ''}","${col.customer || ''}","${col.route || ''}","${col.rep || ''}",${Number(col.amount || 0)},"${col.source || 'تحصيل'}"`
+      );
+      downloadFile("alrawda_collections_report.csv", "\\uFEFF" + [header, ...rows].join("\\n"), "text/csv;charset=utf-8");
+    }
+
+    function exportCustomersCSV() {
+      const rows = [
+        "كود العميل,اسم العميل,العنوان,رقم الهاتف,خط السير,اسم المندوب",
+        ...state.customers.map(c => `"${c.code || ''}","${c.name}","${c.area || ''}","${c.phone || ''}","${c.route || ''}","${c.rep || ''}"`)
+      ];
+      downloadFile("alrawda_customers.csv", "\\uFEFF" + rows.join("\\n"), "text/csv;charset=utf-8");
+    }
+
+    function exportPricesCSV() {
+      const rows = [
+        "كود الصنف,البراند,اسم الصنف,السعر",
+        ...state.prices.map(p => `"${p.code || ''}","${p.brand || ''}","${p.name}",${p.price || 0}`)
+      ];
+      downloadFile("alrawda_prices.csv", "\\uFEFF" + rows.join("\\n"), "text/csv;charset=utf-8");
+    }
+
+    function exportBackupJSON() {
+      downloadFile("alrawda_backup.json", JSON.stringify(state, null, 2), "application/json;charset=utf-8");
+    }
+
+    document.getElementById("dateSubtitle").textContent =
+      `إدارة عبدالرحيم الأنصاري • ${new Date().toLocaleDateString("ar-EG", { day: "numeric", month: "short", year: "numeric" })}`;
+    refreshAll();
+    applySession();
+  </script>
+</body>
+</html>
+"""
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_content.strip())
+print("Saved index.html successfully")
