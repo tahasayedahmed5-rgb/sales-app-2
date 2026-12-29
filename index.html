@@ -1,79 +1,832 @@
-with open("alrawda-app-v5.html", "r", encoding="utf-8") as f:
-    html = f.read()
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>الروضة لتجارة والتوزيع والدواجن - إدارة عبدالرحيم الأنصاري</title>
+  <style>
+    :root {
+      --primary: #1f6f3b;
+      --primary-light: #388e3c;
+      --primary-soft: #e9f5ec;
+      --accent: #c58918;
+      --accent-soft: #fff7e0;
+      --bg: #f3f7f4;
+      --card: #ffffff;
+      --text: #172a1d;
+      --muted: #5d7865;
+      --border: #d9e6dc;
+      --danger: #c62828;
+      --danger-soft: #ffebee;
+      --radius: 18px;
+      --shadow: 0 8px 24px rgba(23, 42, 29, 0.06);
+    }
 
-# Fix login modal & session logic so it's rock-solid in browsers and WebView:
-# 1. Remove any blocking overlay styles that could trap clicks or prevent typing
-# 2. Ensure default rep/admin login works cleanly with Enter/click, trims spaces, and preserves invoices/export/WhatsApp/print
-old_do_login = """    function doLogin() {
-      if (selectedLoginRole === "admin") {
-        const pin = String(document.getElementById("loginPin")?.value || "").trim();
-        if (pin !== readAdminPin()) return showLoginError("رمز مرور المدير غير صحيح (الافتراضي 1234)");
-        writeSession({ role: "admin", name: "المدير" });
-      } else {
-        const name = String(document.getElementById("loginRepName")?.value || "").trim();
-        const pin = String(document.getElementById("loginRepPin")?.value || "").trim();
-        if (!name) return showLoginError("يرجى إدخال اسم المندوب");
-        if (!pin) return showLoginError("يرجى إدخال كلمة سر المندوب");
-        if (pin !== String(getExpectedRepPin(name)).trim()) return showLoginError("كلمة سر المندوب غير صحيحة (الافتراضي 0000)");
-        writeSession({ role: "rep", name });
-      }
-      applySession();
-    }"""
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-new_do_login = """    function doLogin() {
+    html { font-size: 17px; }
+
+    body {
+      margin: 0;
+      font-family: "Cairo", "Tajawal", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 98px;
+      line-height: 1.55;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(135deg, #16542c, var(--primary-light));
+      color: #fff;
+      padding: 13px 16px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 6px 20px rgba(22, 84, 44, 0.25);
+    }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 42px; height: 42px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.35);
+      display: grid; place-items: center;
+      font-size: 20px; font-weight: 800; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 1.08rem; font-weight: 900; line-height: 1.3; letter-spacing: -0.2px; }
+    .brand small { opacity: 0.95; font-size: 0.78rem; display: block; margin-top: 3px; font-weight: 600; }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .role-badge {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #fff;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 14px; }
+    .screen { display: none; animation: fadeIn .2s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin: 0 0 14px;
+      font-size: 1.12rem; font-weight: 900; color: var(--primary);
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi-card {
+      background: linear-gradient(180deg, #ffffff, #f7fbf8);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 15px 10px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .kpi-card.accent { background: linear-gradient(180deg, #fffdf5, var(--accent-soft)); border-color: #e9cf7c; }
+    .kpi-label { font-size: 0.82rem; color: var(--muted); font-weight: 800; margin-bottom: 6px; }
+    .kpi-value { font-size: 1.32rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--primary); }
+    .kpi-card.accent .kpi-value { color: var(--accent); }
+
+    .btn {
+      border: 0; border-radius: 14px;
+      padding: 14px 16px;
+      min-height: 48px;
+      font-size: 1rem; font-weight: 800;
+      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform .1s, opacity .15s;
+      box-shadow: 0 3px 10px rgba(23, 42, 29, 0.08);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; }
+    .btn-accent { background: linear-gradient(135deg, var(--accent), #dda22e); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--border); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 10px; }
+    .btn-block { width: 100%; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.9rem; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+    input, select {
+      width: 100%;
+      padding: 13px 14px;
+      min-height: 48px;
+      border-radius: 14px;
+      border: 1.5px solid #c6dacb;
+      background: #fff;
+      color: var(--text);
+      font-size: 1.02rem;
+      font-weight: 600;
+      font-family: inherit;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 3px var(--primary-soft); }
+
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff; color: var(--muted);
+      padding: 7px 13px; border-radius: 999px;
+      font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: var(--primary-soft);
+      padding: 4px; border-radius: 12px; gap: 4px; margin-bottom: 14px;
+    }
+    .tab-btn {
+      border: 0; background: transparent;
+      padding: 10px; border-radius: 10px;
+      font-size: 13px; font-weight: 700; color: var(--primary); cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    .dropzone {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 6px; padding: 22px 14px;
+      border: 2px dashed var(--primary-light); border-radius: 16px;
+      background: var(--primary-soft); cursor: pointer; margin-bottom: 12px;
+    }
+    .dz-icon {
+      background: #fff; color: var(--primary); border: 1px solid var(--border);
+      padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    }
+    .dropzone small { color: var(--muted); font-size: 12px; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    th { background: var(--primary-soft); color: var(--primary); font-weight: 800; }
+    tr:last-child td { border-bottom: 0; }
+
+    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-card {
+      border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 14px; margin-bottom: 12px; background: #fff;
+      box-shadow: 0 4px 14px rgba(23, 42, 29, 0.04);
+    }
+    .item-title { font-weight: 900; font-size: 1.12rem; color: var(--text); }
+    .item-meta { font-size: 0.9rem; color: var(--muted); margin-top: 5px; line-height: 1.65; font-weight: 600; }
+    .badge { font-size: 0.85rem; font-weight: 900; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+    .badge-ok { background: var(--primary-soft); color: var(--primary); }
+    .badge-due { background: var(--accent-soft); color: var(--accent); }
+
+    .invoice-banner {
+      background: linear-gradient(135deg, #16542c, #2e7d32);
+      color: #fff;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .invoice-banner h3 { margin: 0; font-size: 16px; font-weight: 800; }
+    .invoice-banner small { opacity: 0.9; font-size: 12px; }
+
+    .receipt-card {
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: linear-gradient(180deg, #ffffff, #f9fcf9);
+      margin-bottom: 12px;
+    }
+    .receipt-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      border-bottom: 1.5px dashed var(--border);
+      padding-bottom: 10px; margin-bottom: 10px;
+      gap: 8px;
+    }
+    .receipt-title { font-size: 15px; font-weight: 800; color: var(--primary); margin: 0; }
+    .receipt-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+    .line-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid #ecf2ed;
+    }
+    .line-item:last-child { border-bottom: 0; }
+    .line-name { font-weight: 700; font-size: 13.5px; }
+    .line-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .line-right { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+
+    .summary-box {
+      background: var(--primary-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; }
+    .summary-row.total {
+      border-top: 1px dashed var(--border);
+      margin-top: 6px; padding-top: 8px;
+      font-size: 15.5px; font-weight: 800; color: var(--primary);
+    }
+
+    .payment-box {
+      background: var(--accent-soft);
+      border: 1px solid #f0dfa2;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .status-box {
+      padding: 10px 12px; border-radius: 12px;
+      font-size: 13px; font-weight: 700; margin-bottom: 12px;
+      background: var(--primary-soft); color: var(--primary);
+    }
+    .status-box.error { background: var(--danger-soft); color: var(--danger); }
+
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background:
+        radial-gradient(circle at top right, rgba(221, 162, 46, 0.22), transparent 42%),
+        linear-gradient(155deg, #0f3d20 0%, #1f6f3b 58%, #2e7d32 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-overlay.hidden { display: none !important; }
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(180deg, #ffffff, #f8fcf9);
+      border-radius: 26px;
+      padding: 28px 22px;
+      box-shadow: 0 24px 56px rgba(8, 28, 15, 0.4);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+    }
+    .login-header {
+      text-align: center;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .login-emblem {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 12px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #16542c, #388e3c);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      font-weight: 900;
+      box-shadow: 0 10px 24px rgba(22, 84, 44, 0.28);
+    }
+    .login-title { margin: 0; color: #144d28; font-size: 18.5px; font-weight: 900; line-height: 1.35; }
+    .login-owner { margin-top: 4px; color: var(--accent); font-size: 12.5px; font-weight: 800; }
+    .role-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--primary-soft);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+    .role-pill {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      padding: 10px 8px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .role-pill.active {
+      background: #ffffff;
+      color: #144d28;
+      box-shadow: 0 4px 12px rgba(20, 77, 40, 0.14);
+    }
+    .login-note { margin-top: 10px; text-align: center; font-size: 11.5px; color: var(--muted); }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: #fff; border-top: 1.5px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      box-shadow: 0 -6px 20px rgba(0,0,0,0.07);
+    }
+    .nav-btn {
+      background: none; border: 0; padding: 8px 2px; border-radius: 14px;
+      color: var(--muted); font-size: 0.82rem; font-weight: 800;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+      min-height: 56px;
+    }
+    .nav-btn span.ico { font-size: 1.35rem; line-height: 1; }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); }
+
+    @media print {
+      .topbar, .bottom-nav, .no-print, .invoice-banner, .login-overlay { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card { box-shadow: none; border: 0; padding: 0; }
+      .receipt-card { border: 1px solid #bbb; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loginModal" class="login-overlay" role="dialog" aria-modal="true">
+    <form class="login-card" id="loginForm">
+      <div class="login-header">
+        <div class="login-emblem">ر</div>
+        <h2 class="login-title">الروضة لتجارة والتوزيع والدواجن</h2>
+        <div class="login-owner">إدارة عبدالرحيم الأنصاري</div>
+      </div>
+
+      <div class="role-switch">
+        <button type="button" id="pillRep" class="role-pill active">مندوب مبيعات</button>
+        <button type="button" id="pillAdmin" class="role-pill">مدير النظام</button>
+      </div>
+
+      <div id="loginRepBox" class="field">
+        <label for="loginRepName">اسم المندوب *</label>
+        <input id="loginRepName" placeholder="مثال: أحمد محمود" autocomplete="name" />
+        <div style="height:10px;"></div>
+        <label for="loginRepPin">كلمة سر المندوب *</label>
+        <input id="loginRepPin" type="password" inputmode="numeric" placeholder="الافتراضي: 0000" autocomplete="current-password" />
+      </div>
+
+      <div id="loginAdminBox" class="field" style="display:none;">
+        <label for="loginPin">رمز مرور المدير *</label>
+        <input id="loginPin" type="password" inputmode="numeric" placeholder="الرمز الافتراضي: 1234" autocomplete="current-password" />
+      </div>
+
+      <button type="button" id="loginSubmitBtn" class="btn btn-primary btn-block">تسجيل الدخول</button>
+      <div class="login-note" id="loginErrorMsg" style="color:var(--danger);font-weight:700;display:none;"></div>
+      <div class="login-note">البيانات محفوظة محلياً • دخول إجباري بكلمة سر</div>
+    </form>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-logo">ر</div>
+        <div>
+          <h1>الروضة لتجارة والتوزيع والدواجن</h1>
+          <small id="dateSubtitle"></small>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="role-badge" id="userBadge">ضيف</div>
+        <button type="button" id="logoutBtn" class="btn btn-outline btn-sm" style="padding:5px 9px;">خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section id="home" class="screen active">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">إجمالي المبيعات</div>
+          <div class="kpi-value" id="kpiSales">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">المحصّل نقداً</div>
+          <div class="kpi-value" id="kpiCollected">0</div>
+        </div>
+        <div class="kpi-card accent">
+          <div class="kpi-label">الآجل / المتبقي</div>
+          <div class="kpi-value" id="kpiDue">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">إجراءات سريعة</h3>
+        <div class="grid-2">
+          <button type="button" class="btn btn-primary" onclick="openScreen('invoices')">+ فاتورة جديدة</button>
+          <button type="button" class="btn btn-outline" onclick="openScreen('import')">استيراد CSV</button>
+          <button type="button" class="btn btn-outline" onclick="openScreen('customers')">قاعدة العملاء</button>
+          <button type="button" class="btn btn-outline" onclick="openScreen('reports')">التقارير</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title"><span>آخر العمليات</span><small id="homeCounts" style="color:var(--muted);font-weight:600;"></small></h3>
+        <div id="recentActivity"></div>
+      </div>
+    </section>
+
+    <section id="customers" class="screen">
+      <div class="card">
+        <h3 class="card-title">
+          <span>قاعدة العملاء</span>
+          <button type="button" class="btn btn-primary btn-sm" onclick="toggleAddCustomer()">+ عميل جديد</button>
+        </h3>
+
+        <div id="addCustomerBox" style="display:none;background:var(--primary-soft);padding:12px;border-radius:14px;margin-bottom:12px;">
+          <div class="grid-2">
+            <div class="field"><label>كود العميل (تلقائي حسب المندوب)</label><input id="newCustCode" placeholder="A-101" /></div>
+            <div class="field"><label>اسم العميل *</label><input id="newCustName" placeholder="الاورمان" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>العنوان</label><input id="newCustArea" placeholder="الدابابيه ٢٧/١٠" /></div>
+            <div class="field"><label>رقم الهاتف</label><input id="newCustPhone" inputmode="tel" placeholder="01111" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>خط السير</label><input id="newCustRoute" placeholder="اسنا" /></div>
+            <div class="field"><label>اسم المندوب</label><input id="newCustRep" placeholder="احمد" oninput="syncAutoCodeFromRep()" /></div>
+          </div>
+          <div class="field"><label>الرصيد الافتتاحي</label><input id="newCustBalance" type="number" value="0" /></div>
+          <div class="grid-2">
+            <button type="button" class="btn btn-primary" onclick="saveNewCustomer()">حفظ العميل</button>
+            <button type="button" class="btn btn-outline" onclick="toggleAddCustomer(false)">إلغاء</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field"><input id="custSearch" placeholder="بحث بالاسم/الكود/الهاتف..." oninput="renderCustomers()" /></div>
+          <div class="field">
+            <select id="routeFilter" onchange="renderCustomers()">
+              <option value="all">كل خطوط السير</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="chips">
+          <button type="button" class="chip active" onclick="setCustFilter('all', this)">الكل</button>
+          <button type="button" class="chip" onclick="setCustFilter('due', this)">عليه مستحقات</button>
+          <button type="button" class="chip" onclick="setCustFilter('clear', this)">مسدّد</button>
+        </div>
+
+        <div id="collectBox" style="display:none;background:var(--accent-soft);border:1.5px solid #e9cf7c;padding:14px;border-radius:16px;margin-bottom:14px;">
+          <div style="font-weight:900;color:var(--accent);margin-bottom:8px;">تحصيل مبلغ من: <span id="collectCustName"></span></div>
+          <input id="collectCustIndex" type="hidden" />
+          <div class="field"><label>المبلغ المحصّل (ج.م)</label><input id="collectAmountInput" type="number" step="0.01" /></div>
+          <div class="grid-2">
+            <button type="button" class="btn btn-accent" onclick="confirmCollectPayment()">تأكيد التحصيل</button>
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('collectBox').style.display='none'">إلغاء</button>
+          </div>
+        </div>
+
+        <div id="customersList"></div>
+      </div>
+    </section>
+
+    <section id="invoices" class="screen">
+      <div class="card">
+        <div class="invoice-banner">
+          <div>
+            <h3>فاتورة بيع جديدة</h3>
+            <small>الروضة لتجارة والتوزيع والدواجن • إدارة عبدالرحيم الأنصاري</small>
+          </div>
+          <span class="role-badge" id="invNumberBadge">#INV-1</span>
+        </div>
+
+        <div class="field">
+          <label>العميل</label>
+          <select id="invCustomer" onchange="showSelectedCustomerInfo()"></select>
+          <div id="invCustInfo" class="item-meta" style="margin-top:6px;padding:8px 12px;background:var(--primary-soft);border-radius:12px;"></div>
+        </div>
+
+        <div class="receipt-card no-print">
+          <div class="field">
+            <label>الصنف (من قائمة الأسعار)</label>
+            <select id="invProduct" onchange="fillProductPrice()"></select>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>الكمية / الوزن</label>
+              <input id="invQty" type="number" step="0.1" value="1" oninput="updateLinePreview()" />
+            </div>
+            <div class="field">
+              <label>سعر الوحدة (ج.م)</label>
+              <input id="invPrice" type="number" step="0.01" oninput="updateLinePreview()" />
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div class="item-meta">إجمالي البند: <strong id="invLinePreview" style="color:var(--primary);">0.00 ج.م</strong></div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="addInvoiceItem()">+ إضافة للفاتورة</button>
+          </div>
+        </div>
+
+        <div class="receipt-card" id="receiptCard">
+          <div class="receipt-header">
+            <div>
+              <h4 class="receipt-title">الروضة لتجارة والتوزيع والدواجن</h4>
+              <div class="receipt-sub">إدارة عبدالرحيم الأنصاري • <span id="invDateText"></span></div>
+            </div>
+            <span class="badge badge-due" id="invStatusBadge">مسودة</span>
+          </div>
+
+          <div id="invItemsBody">
+            <div class="item-meta" style="text-align:center;padding:12px;">لم يتم إضافة أصناف بعد</div>
+          </div>
+
+          <div class="summary-box">
+            <div class="summary-row"><span>إجمالي الأصناف:</span><strong id="sumSubtotal">0.00 ج.م</strong></div>
+            <div class="summary-row"><span>الخصم:</span><strong id="sumDiscount">0.00 ج.م</strong></div>
+            <div class="summary-row total"><span>الصافي المطلوب:</span><span id="sumNet">0.00 ج.م</span></div>
+            <div class="summary-row"><span>المدفوع:</span><strong id="sumPaidView">0.00 ج.م</strong></div>
+            <div class="summary-row"><span>المتبقي (آجل):</span><strong id="sumDue" style="color:var(--accent);">0.00 ج.م</strong></div>
+          </div>
+        </div>
+
+        <div class="payment-box no-print">
+          <div class="grid-2" style="margin-bottom:0;">
+            <div class="field" style="margin-bottom:0;">
+              <label>الخصم (ج.م)</label>
+              <input id="invDiscount" type="number" step="0.01" value="0" oninput="updateInvoiceSummary()" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>المدفوع نقداً (ج.م)</label>
+              <input id="invPaid" type="number" step="0.01" value="0" oninput="updateInvoiceSummary()" />
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid;gap:8px;" class="no-print">
+          <button type="button" class="btn btn-primary btn-block" onclick="saveInvoice(false)">حفظ الفاتورة</button>
+          <div class="grid-2">
+            <button type="button" class="btn btn-accent" onclick="saveInvoice(true)">حفظ ومشاركة واتساب</button>
+            <button type="button" class="btn btn-outline" onclick="window.print()">طباعة إيصال</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="import" class="screen">
+      <div class="card">
+        <h3 class="card-title">استيراد البيانات والأسعار</h3>
+
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="customers" onclick="switchImportTab('customers')">قاعدة العملاء</button>
+          <button type="button" class="tab-btn" data-tab="prices" onclick="switchImportTab('prices')">قائمة الأسعار</button>
+        </div>
+
+        <label class="dropzone" for="importFileInput">
+          <input id="importFileInput" type="file" accept=".csv,.json,text/csv,application/json,*/*" hidden onchange="handleImportFile(event)" />
+          <span class="dz-icon">CSV / JSON</span>
+          <strong id="dzTitle">اضغط لاختيار ملف قاعدة العملاء (.csv)</strong>
+          <small id="dzSubtitle">الأعمدة: كود العميل | اسم العميل | العنوان | رقم الهاتف | خط السير | اسم المندوب</small>
+        </label>
+
+        <div id="importStatus" class="status-box" style="display:none;"></div>
+
+        <div id="previewWrap" class="table-wrap" style="display:none;">
+          <table>
+            <thead id="previewHead"></thead>
+            <tbody id="previewBody"></tbody>
+          </table>
+        </div>
+
+        <div class="grid-2">
+          <button type="button" class="btn btn-outline" onclick="downloadTemplate()">تحميل قالب CSV جاهز</button>
+          <button type="button" class="btn btn-primary" id="confirmImportBtn" disabled onclick="confirmImport()">تأكيد واستيراد البيانات</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">قائمة الأسعار الحالية</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>كود الصنف</th><th>البراند</th><th>اسم الصنف</th><th>السعر</th></tr></thead>
+            <tbody id="pricesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="reports" class="screen">
+      <div class="card">
+        <h3 class="card-title">ملخص الأداء</h3>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">عدد العملاء</div><div class="kpi-value" id="repCustomers">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">عدد الفواتير</div><div class="kpi-value" id="repInvoices">0</div></div>
+          <div class="kpi-card accent"><div class="kpi-label">إجمالي الديون</div><div class="kpi-value" id="repDebt">0</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">تصدير التقارير والنسخ الاحتياطي</h3>
+        <div style="display:grid;gap:9px;">
+          <button type="button" class="btn btn-primary btn-block" onclick="exportSalesCSV()">تصدير تقرير المبيعات (CSV)</button>
+          <button type="button" class="btn btn-accent btn-block" onclick="exportCollectionsCSV()">تصدير تقرير التحصيل (CSV)</button>
+          <button type="button" class="btn btn-outline btn-block" onclick="exportCustomersCSV()">تصدير قاعدة العملاء (CSV)</button>
+          <button type="button" class="btn btn-outline btn-block" onclick="exportPricesCSV()">تصدير قائمة الأسعار (CSV)</button>
+          <button type="button" class="btn btn-outline btn-block" onclick="exportBackupJSON()">حفظ نسخة احتياطية كاملة (JSON)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">إعدادات المدير</h3>
+
+        <div id="adminInlineAuthBox" style="display:none;background:var(--danger-soft);border:1.5px solid #f5b7b1;padding:12px;border-radius:14px;margin-bottom:12px;">
+          <div style="font-weight:800;color:var(--danger);margin-bottom:6px;">تحقق صلاحية المدير</div>
+          <div class="grid-2" style="margin-bottom:0;">
+            <input id="adminInlinePinInput" type="password" inputmode="numeric" placeholder="رمز المدير (1234)" />
+            <button type="button" class="btn btn-primary" onclick="confirmInlineAdminAuth()">تأكيد الرمز</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>رمز المدير الجديد</label>
+            <input id="adminNewPinInput" type="password" inputmode="numeric" placeholder="4 أرقام على الأقل" />
+          </div>
+          <div class="field" style="display:flex;align-items:flex-end;">
+            <button type="button" id="saveAdminPinBtn" class="btn btn-primary btn-block">حفظ رمز المدير</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>اسم المندوب (أو * للعام)</label>
+            <input id="repPinNameInput" placeholder="مثال: احمد" />
+          </div>
+          <div class="field">
+            <label>كلمة سر المندوب</label>
+            <input id="repPinValueInput" type="password" inputmode="numeric" placeholder="4 أرقام على الأقل" />
+          </div>
+        </div>
+        <button type="button" id="saveRepPinBtn" class="btn btn-outline btn-block" style="margin-bottom:10px;">حفظ كلمة سر المندوب</button>
+
+        <div class="table-wrap" style="margin-bottom:10px;">
+          <table>
+            <thead><tr><th>المندوب</th><th>كلمة السر</th></tr></thead>
+            <tbody id="repPinsTableBody"></tbody>
+          </table>
+        </div>
+
+        <button type="button" id="resetAllDataBtn" class="btn btn-danger btn-block">إعادة ضبط البيانات</button>
+        <div id="adminSettingsMsg" class="item-meta" style="margin-top:8px;font-weight:700;"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-target="home" onclick="openScreen('home')"><span class="ico">🏠</span><span>الرئيسية</span></button>
+    <button type="button" class="nav-btn" data-target="customers" onclick="openScreen('customers')"><span class="ico">👥</span><span>العملاء</span></button>
+    <button type="button" class="nav-btn" data-target="invoices" onclick="openScreen('invoices')"><span class="ico">🧾</span><span>الفواتير</span></button>
+    <button type="button" class="nav-btn" data-target="import" onclick="openScreen('import')"><span class="ico">📥</span><span>الاستيراد</span></button>
+    <button type="button" class="nav-btn" data-target="reports" onclick="openScreen('reports')"><span class="ico">📊</span><span>التقارير</span></button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "alrawda_sales_data_v4";
+    const SESSION_KEY = "alrawda_session_v1";
+    const ADMIN_PIN_KEY = "alrawda_admin_pin_v1";
+    const REP_PINS_KEY = "alrawda_rep_pins_v1";
+
+    const defaultState = {
+      customers: [
+        { code: "100", name: "الاورمان", area: "الدابابيه ٢٧/١٠", phone: "01111", route: "اسنا", rep: "احمد", balance: 0 }
+      ],
+      prices: [
+        { code: "100", brand: "فريشات", name: "فراخ فريش - ٩٠٠*٩٥٠ كجم", price: 100 }
+      ],
+      invoices: [],
+      collections: []
+    };
+
+    let state = loadState();
+    let currentCustFilter = "all";
+    let currentImportType = "customers";
+    let pendingImportRows = [];
+    let draftInvoiceItems = [];
+    let autoCodeTouched = false;
+    let memorySession = null;
+    let memoryRepPins = null;
+    let memoryAdminPin = null;
+    let selectedLoginRole = "rep";
+    let pendingAdminAction = null;
+
+    function safeGet(key) {
+      try { return window.localStorage ? window.localStorage.getItem(key) : null; } catch (e) { return null; }
+    }
+    function safeSet(key, val) {
+      try { if (window.localStorage) window.localStorage.setItem(key, val); } catch (e) {}
+    }
+    function safeRemove(key) {
+      try { if (window.localStorage) window.localStorage.removeItem(key); } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = safeGet(STORAGE_KEY);
+        if (raw) return { ...defaultState, ...JSON.parse(raw) };
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState() { safeSet(STORAGE_KEY, JSON.stringify(state)); }
+
+    function fmt(n) { return Number(n || 0).toLocaleString("ar-EG", { maximumFractionDigits: 2 }); }
+
+    function parseNum(v) {
+      const map = { "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9" };
+      const cleaned = String(v || "").replace(/[٠-٩]/g, d => map[d]).replace(/[,،\s]/g, "");
+      const n = parseFloat(cleaned);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;");
+    }
+
+    function readSession() {
+      if (memorySession && memorySession.role) return memorySession;
+      try {
+        const raw = safeGet(SESSION_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.role) { memorySession = parsed; return parsed; }
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function writeSession(sessionObj) {
+      memorySession = sessionObj;
+      if (sessionObj) safeSet(SESSION_KEY, JSON.stringify(sessionObj));
+      else safeRemove(SESSION_KEY);
+    }
+
+    function readAdminPin() {
+      if (memoryAdminPin) return memoryAdminPin;
+      const saved = safeGet(ADMIN_PIN_KEY);
+      memoryAdminPin = (saved && String(saved).trim()) || "1234";
+      return memoryAdminPin;
+    }
+
+    function writeAdminPin(pin) {
+      memoryAdminPin = String(pin).trim();
+      safeSet(ADMIN_PIN_KEY, memoryAdminPin);
+    }
+
+    function readRepPins() {
+      if (memoryRepPins) return memoryRepPins;
+      try {
+        const raw = safeGet(REP_PINS_KEY);
+        memoryRepPins = raw ? JSON.parse(raw) : {};
+      } catch (e) { memoryRepPins = {}; }
+      return memoryRepPins || {};
+    }
+
+    function writeRepPins(map) {
+      memoryRepPins = map || {};
+      safeSet(REP_PINS_KEY, JSON.stringify(memoryRepPins));
+      renderRepPinsTable();
+    }
+
+    function getExpectedRepPin(repName) {
+      const pins = readRepPins();
+      const clean = String(repName || "").trim();
+      const exactKey = Object.keys(pins).find(k => k.trim().toLowerCase() === clean.toLowerCase());
+      return (exactKey ? pins[exactKey] : pins["*"]) || "0000";
+    }
+
+    function isAdmin() { return readSession()?.role === "admin"; }
+
+    function selectLoginRole(role) {
+      selectedLoginRole = role === "admin" ? "admin" : "rep";
+      document.getElementById("pillRep")?.classList.toggle("active", selectedLoginRole === "rep");
+      document.getElementById("pillAdmin")?.classList.toggle("active", selectedLoginRole === "admin");
+      document.getElementById("loginRepBox").style.display = selectedLoginRole === "rep" ? "block" : "none";
+      document.getElementById("loginAdminBox").style.display = selectedLoginRole === "admin" ? "block" : "none";
+      const err = document.getElementById("loginErrorMsg");
+      if (err) err.style.display = "none";
+    }
+
+    function showLoginError(msg) {
+      const err = document.getElementById("loginErrorMsg");
+      if (!err) return alert(msg);
+      err.textContent = msg;
+      err.style.display = "block";
+    }
+
+    function doLogin() {
       if (selectedLoginRole === "admin") {
         const pin = String(document.getElementById("loginPin")?.value || "").trim();
         if (pin !== String(readAdminPin()).trim()) return showLoginError("رمز مرور المدير غير صحيح (الافتراضي 1234)");
-        writeSession({ role: "admin", name: "المدير" });
-      } else {
-        const name = String(document.getElementById("loginRepName")?.value || "").trim();
-        const pin = String(document.getElementById("loginRepPin")?.value || "").trim();
-        if (!name) return showLoginError("يرجى إدخال اسم المندوب");
-        if (!pin) return showLoginError("يرجى إدخال كلمة سر المندوب");
-        if (pin !== String(getExpectedRepPin(name)).trim()) return showLoginError("كلمة سر المندوب غير صحيحة (الافتراضي 0000)");
-        writeSession({ role: "rep", name });
-      }
-      const err = document.getElementById("loginErrorMsg");
-      if (err) err.style.display = "none";
-      applySession();
-      refreshAll();
-    }"""
-
-assert old_do_login in html, "old_do_login not found"
-html = html.replace(old_do_login, new_do_login, 1)
-
-# Make sure login modal opens focused on the active input and logout clears errors
-old_apply_session = """    function applySession() {
-      const m = document.getElementById("loginModal"), badge = document.getElementById("userBadge"), s = readSession();
-      if (!m) return;
-      if (!s?.role) { m.classList.remove("hidden"); m.style.display = "flex"; if (badge) badge.textContent = "ضيف"; return; }
-      m.classList.add("hidden"); m.style.display = "none";
-      if (badge) badge.textContent = s.role === "admin" ? "مدير" : `مندوب: ${s.name}`;
-    }"""
-
-new_apply_session = """    function applySession() {
-      const m = document.getElementById("loginModal"), badge = document.getElementById("userBadge"), s = readSession();
-      if (!m) return;
-      if (!s?.role) {
-        m.classList.remove("hidden");
-        m.style.display = "flex";
-        if (badge) badge.textContent = "ضيف";
-        setTimeout(() => {
-          const target = selectedLoginRole === "admin" ? document.getElementById("loginPin") : document.getElementById("loginRepName");
-          target?.focus();
-        }, 40);
-        return;
-      }
-      m.classList.add("hidden");
-      m.style.display = "none";
-      if (badge) badge.textContent = s.role === "admin" ? "مدير" : `مندوب: ${s.name}`;
-    }"""
-
-assert old_apply_session in html, "old_apply_session not found"
-html = html.replace(old_apply_session, new_apply_session, 1)
-
-out_name = "alrawda-app-v6.html"
-with open(out_name, "w", encoding="utf-8") as f:
-    f.write(html)
-
-print("Saved", out_name, "bytes:", len(html))
+        writeSession
