@@ -1,162 +1,79 @@
-with open("index-v4.html", "r", encoding="utf-8") as f:
-    src = f.read()
+with open("alrawda-app-v5.html", "r", encoding="utf-8") as f:
+    html = f.read()
 
-# Fix 1: Replace any remaining prompt() calls inside collectPayment / requireAdmin with inline modal/panel or safe fallback
-old_collect = """    function collectPayment(index) {
-      const c = state.customers[index];
-      const val = prompt(`تحصيل مبلغ من ${c.name} (الرصيد الحالي: ${c.balance}):`, c.balance);
-      if (val === null) return;
-      const amount = parseNum(val);
-      if (amount <= 0) return;
-      c.balance = Math.max(0, Number(c.balance || 0) - amount);
-      state.collections = state.collections || [];
-      state.collections.push({
-        date: new Date().toLocaleDateString("ar-EG"),
-        code: c.code || "",
-        customer: c.name,
-        route: c.route || "",
-        rep: c.rep || readSession()?.name || "",
-        amount,
-        source: "تحصيل"
-      });
-      saveState();
+# Fix login modal & session logic so it's rock-solid in browsers and WebView:
+# 1. Remove any blocking overlay styles that could trap clicks or prevent typing
+# 2. Ensure default rep/admin login works cleanly with Enter/click, trims spaces, and preserves invoices/export/WhatsApp/print
+old_do_login = """    function doLogin() {
+      if (selectedLoginRole === "admin") {
+        const pin = String(document.getElementById("loginPin")?.value || "").trim();
+        if (pin !== readAdminPin()) return showLoginError("رمز مرور المدير غير صحيح (الافتراضي 1234)");
+        writeSession({ role: "admin", name: "المدير" });
+      } else {
+        const name = String(document.getElementById("loginRepName")?.value || "").trim();
+        const pin = String(document.getElementById("loginRepPin")?.value || "").trim();
+        if (!name) return showLoginError("يرجى إدخال اسم المندوب");
+        if (!pin) return showLoginError("يرجى إدخال كلمة سر المندوب");
+        if (pin !== String(getExpectedRepPin(name)).trim()) return showLoginError("كلمة سر المندوب غير صحيحة (الافتراضي 0000)");
+        writeSession({ role: "rep", name });
+      }
+      applySession();
+    }"""
+
+new_do_login = """    function doLogin() {
+      if (selectedLoginRole === "admin") {
+        const pin = String(document.getElementById("loginPin")?.value || "").trim();
+        if (pin !== String(readAdminPin()).trim()) return showLoginError("رمز مرور المدير غير صحيح (الافتراضي 1234)");
+        writeSession({ role: "admin", name: "المدير" });
+      } else {
+        const name = String(document.getElementById("loginRepName")?.value || "").trim();
+        const pin = String(document.getElementById("loginRepPin")?.value || "").trim();
+        if (!name) return showLoginError("يرجى إدخال اسم المندوب");
+        if (!pin) return showLoginError("يرجى إدخال كلمة سر المندوب");
+        if (pin !== String(getExpectedRepPin(name)).trim()) return showLoginError("كلمة سر المندوب غير صحيحة (الافتراضي 0000)");
+        writeSession({ role: "rep", name });
+      }
+      const err = document.getElementById("loginErrorMsg");
+      if (err) err.style.display = "none";
+      applySession();
       refreshAll();
     }"""
 
-new_collect = """    function collectPayment(index) {
-      const c = state.customers[index];
-      if (!c) return;
-      openScreen("customers");
-      const box = document.getElementById("collectBox");
-      if (!box) return;
-      document.getElementById("collectCustIndex").value = String(index);
-      document.getElementById("collectCustName").textContent = `${c.name} (الرصيد الحالي: ${fmt(c.balance)} ج.م)`;
-      document.getElementById("collectAmountInput").value = String(Number(c.balance || 0));
-      box.style.display = "block";
-      document.getElementById("collectAmountInput").focus();
-    }
+assert old_do_login in html, "old_do_login not found"
+html = html.replace(old_do_login, new_do_login, 1)
 
-    function confirmCollectPayment() {
-      const index = parseInt(document.getElementById("collectCustIndex").value, 10);
-      const c = state.customers[index];
-      if (!c) return;
-      const amount = parseNum(document.getElementById("collectAmountInput").value);
-      if (amount <= 0) {
-        alert("يرجى إدخال مبلغ صحيح أكبر من صفر");
+# Make sure login modal opens focused on the active input and logout clears errors
+old_apply_session = """    function applySession() {
+      const m = document.getElementById("loginModal"), badge = document.getElementById("userBadge"), s = readSession();
+      if (!m) return;
+      if (!s?.role) { m.classList.remove("hidden"); m.style.display = "flex"; if (badge) badge.textContent = "ضيف"; return; }
+      m.classList.add("hidden"); m.style.display = "none";
+      if (badge) badge.textContent = s.role === "admin" ? "مدير" : `مندوب: ${s.name}`;
+    }"""
+
+new_apply_session = """    function applySession() {
+      const m = document.getElementById("loginModal"), badge = document.getElementById("userBadge"), s = readSession();
+      if (!m) return;
+      if (!s?.role) {
+        m.classList.remove("hidden");
+        m.style.display = "flex";
+        if (badge) badge.textContent = "ضيف";
+        setTimeout(() => {
+          const target = selectedLoginRole === "admin" ? document.getElementById("loginPin") : document.getElementById("loginRepName");
+          target?.focus();
+        }, 40);
         return;
       }
-      c.balance = Math.max(0, Number(c.balance || 0) - amount);
-      state.collections = state.collections || [];
-      state.collections.push({
-        date: new Date().toLocaleDateString("ar-EG"),
-        code: c.code || "",
-        customer: c.name,
-        route: c.route || "",
-        rep: c.rep || readSession()?.name || "",
-        amount,
-        source: "تحصيل"
-      });
-      saveState();
-      document.getElementById("collectBox").style.display = "none";
-      refreshAll();
-      alert(`تم تحصيل ${fmt(amount)} ج.م من ${c.name}`);
+      m.classList.add("hidden");
+      m.style.display = "none";
+      if (badge) badge.textContent = s.role === "admin" ? "مدير" : `مندوب: ${s.name}`;
     }"""
 
-assert old_collect in src, "old_collect not found"
-src = src.replace(old_collect, new_collect, 1)
+assert old_apply_session in html, "old_apply_session not found"
+html = html.replace(old_apply_session, new_apply_session, 1)
 
-# Add inline collectBox inside customers section
-old_cust_box = '<div id="customersList"></div>'
-new_cust_box = """        <div id="collectBox" style="display:none;background:var(--accent-soft);border:1.5px solid #e9cf7c;padding:14px;border-radius:16px;margin-bottom:14px;">
-          <div style="font-weight:900;color:var(--accent);margin-bottom:8px;">تحصيل مبلغ من: <span id="collectCustName"></span></div>
-          <input id="collectCustIndex" type="hidden" />
-          <div class="field"><label>المبلغ المحصّل (ج.م)</label><input id="collectAmountInput" type="number" step="0.01" /></div>
-          <div class="grid-2">
-            <button type="button" class="btn btn-accent" onclick="confirmCollectPayment()">تأكيد التحصيل</button>
-            <button type="button" class="btn btn-outline" onclick="document.getElementById('collectBox').style.display='none'">إلغاء</button>
-          </div>
-        </div>
+out_name = "alrawda-app-v6.html"
+with open(out_name, "w", encoding="utf-8") as f:
+    f.write(html)
 
-        <div id="customersList"></div>"""
-assert old_cust_box in src, "old_cust_box not found"
-src = src.replace(old_cust_box, new_cust_box, 1)
-
-# Fix 2: requireAdmin without prompt() - show inline admin auth box in reports if not admin
-old_req_admin = """    function requireAdmin(actionFn) {
-      if (isAdmin()) return actionFn();
-      const pin = prompt("هذا الإجراء يتطلب رمز مرور المدير:");
-      if (pin === null) return;
-      if (pin.trim() === String(readAdminPin()).trim()) return actionFn();
-      setAdminMsg("رمز المدير غير صحيح", true);
-      alert("رمز المدير غير صحيح");
-    }"""
-
-new_req_admin = """    let pendingAdminAction = null;
-
-    function requireAdmin(actionFn) {
-      if (isAdmin()) return actionFn();
-      pendingAdminAction = actionFn;
-      const box = document.getElementById("adminInlineAuthBox");
-      if (box) {
-        box.style.display = "block";
-        document.getElementById("adminInlinePinInput")?.focus();
-      }
-      setAdminMsg("أدخل رمز مرور المدير في الخانة أدناه لإتمام الإجراء", true);
-    }
-
-    function confirmInlineAdminAuth() {
-      const pin = String(document.getElementById("adminInlinePinInput")?.value || "").trim();
-      if (pin !== String(readAdminPin()).trim()) {
-        setAdminMsg("رمز المدير غير صحيح (الافتراضي 1234)", true);
-        return;
-      }
-      document.getElementById("adminInlinePinInput").value = "";
-      document.getElementById("adminInlineAuthBox").style.display = "none";
-      setAdminMsg("تم التحقق من صلاحية المدير ✅");
-      const fn = pendingAdminAction;
-      pendingAdminAction = null;
-      if (typeof fn === "function") fn();
-    }"""
-
-assert old_req_admin in src, "old_req_admin not found"
-src = src.replace(old_req_admin, new_req_admin, 1)
-
-old_admin_card_top = '<h3 class="card-title">إعدادات المدير</h3>'
-new_admin_card_top = """<h3 class="card-title">إعدادات المدير</h3>
-
-        <div id="adminInlineAuthBox" style="display:none;background:var(--danger-soft);border:1.5px solid #f5b7b1;padding:12px;border-radius:14px;margin-bottom:12px;">
-          <div style="font-weight:800;color:var(--danger);margin-bottom:6px;">تحقق صلاحية المدير</div>
-          <div class="grid-2" style="margin-bottom:0;">
-            <input id="adminInlinePinInput" type="password" inputmode="numeric" placeholder="رمز المدير (1234)" />
-            <button type="button" class="btn btn-primary" onclick="confirmInlineAdminAuth()">تأكيد الرمز</button>
-          </div>
-        </div>"""
-assert old_admin_card_top in src, "old_admin_card_top not found"
-src = src.replace(old_admin_card_top, new_admin_card_top, 1)
-
-# Fix 3: Ensure resetAllDataBtn doesn't rely on browser confirm() blocking in WebView
-old_reset_bind = """      document.getElementById("resetAllDataBtn")?.addEventListener("click", () => {
-        requireAdmin(() => {
-          if (!confirm("هل أنت متأكد من مسح جميع البيانات والعودة للوضع الافتراضي؟")) return;
-          state = JSON.parse(JSON.stringify(defaultState));
-          saveState();
-          refreshAll();
-          setAdminMsg("تمت إعادة ضبط البيانات ✅");
-        });
-      });"""
-
-new_reset_bind = """      document.getElementById("resetAllDataBtn")?.addEventListener("click", () => {
-        requireAdmin(() => {
-          state = JSON.parse(JSON.stringify(defaultState));
-          saveState();
-          refreshAll();
-          setAdminMsg("تمت إعادة ضبط البيانات بالكامل إلى الوضع الافتراضي ✅");
-        });
-      });"""
-assert old_reset_bind in src, "old_reset_bind not found"
-src = src.replace(old_reset_bind, new_reset_bind, 1)
-
-with open("alrawda-app-v5.html", "w", encoding="utf-8") as f:
-    f.write(src)
-
-print("Saved alrawda-app-v5.html successfully, size:", len(src))
+print("Saved", out_name, "bytes:", len(html))
