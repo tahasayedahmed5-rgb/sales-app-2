@@ -17,14 +17,17 @@ jobs:
         run: |
           mkdir -p app/src/main/assets
           cp index.html app/src/main/assets/index.html
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install Pillow
+        run: pip install pillow
       - name: Generate launcher icons
         run: |
           python3 - <<'EOF'
           import os
-          try:
-              from PIL import Image
-          except ImportError:
-              raise SystemExit("Pillow is required; install it in a step above if missing.")
+          from PIL import Image
 
           src = "icon-512.png"
           if not os.path.exists(src):
