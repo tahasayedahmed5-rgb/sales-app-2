@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -33,8 +34,21 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(true);
         s.setAllowContentAccess(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
 
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return openExternal(request.getUrl().toString());
+            }
+
+            @Override
+            @SuppressWarnings("deprecation")
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return openExternal(url);
+            }
+        });
+
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(WebView webView,
@@ -62,6 +76,39 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
     }
 
+    private boolean openExternal(String url) {
+        if (url == null) return false;
+        if (url.startsWith("file://")) return false;
+
+        try {
+            Intent intent;
+            if (url.contains("wa.me") || url.contains("whatsapp")) {
+                String text = Uri.parse(url).getQueryParameter("text");
+                intent = new Intent(Intent.ACTION_SEND);
+                intent.setType("text/plain");
+                intent.setPackage("com.whatsapp");
+                intent.putExtra(Intent.EXTRA_TEXT, text == null ? "" : text);
+            } else if (url.startsWith("intent://")) {
+                intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
+            } else {
+                intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            }
+            startActivity(intent);
+        } catch (Exception e) {
+            try {
+                String text = Uri.parse(url).getQueryParameter("text");
+                Intent share = new Intent(Intent.ACTION_SEND);
+                share.setType("text/plain");
+                share.putExtra(Intent.EXTRA_TEXT, text == null ? url : text);
+                startActivity(Intent.createChooser(share, "مشاركة"));
+            } catch (Exception ignored) {
+                Toast.makeText(this, "مش قادر أفتح الواتساب",
+                    Toast.LENGTH_LONG).show();
+            }
+        }
+        return true;
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -82,6 +129,33 @@ public class MainActivity extends Activity {
     }
 
     public class Bridge {
+
+        @JavascriptInterface
+        public void shareText(final String text) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Intent intent = new Intent(Intent.ACTION_SEND);
+                        intent.setType("text/plain");
+                        intent.setPackage("com.whatsapp");
+                        intent.putExtra(Intent.EXTRA_TEXT, text);
+                        startActivity(intent);
+                    } catch (Exception e) {
+                        Intent share = new Intent(Intent.ACTION_SEND);
+                        share.setType("text/plain");
+                        share.putExtra(Intent.EXTRA_TEXT, text);
+                        startActivity(Intent.createChooser(share, "مشاركة"));
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void saveFile(final String name, final String content) {
+            shareFile(name, content);
+        }
+
         @JavascriptInterface
         public void shareFile(final String name, final String content) {
             runOnUiThread(new Runnable() {
