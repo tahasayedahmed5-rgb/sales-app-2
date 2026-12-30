@@ -78,7 +78,6 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
 </div></header>
 
 <main>
-<!-- الدخول -->
 <section id="login" class="screen active"><div class="card" style="margin-top:26px">
   <div class="login-logo">🐔</div>
   <h2 class="card-title" style="text-align:center;font-size:26px">تسجيل الدخول</h2>
@@ -96,7 +95,6 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
   <p class="muted" style="text-align:center">المندوب وأمين المخزن لازم المدير يضيفهم من الإعدادات الأول.<br>رقم المدير الافتراضي 1234</p>
 </div></section>
 
-<!-- الرئيسية -->
 <section id="home" class="screen">
   <div class="grid3">
     <div class="kpi"><small>مبيعات اليوم</small><strong id="homeSales">0</strong></div>
@@ -119,7 +117,6 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
   </div>
 </section>
 
-<!-- خط السير -->
 <section id="route" class="screen"><div class="card">
   <h3 class="card-title">🛣️ خط سير اليوم</h3>
   <label>اختيار خط السير</label>
@@ -127,7 +124,6 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
   <div id="routeCustomers" class="mt"></div>
 </div></section>
 
-<!-- العملاء -->
 <section id="customers" class="screen"><div class="card">
   <h3 class="card-title">👥 العملاء</h3>
   <input id="customerSearch" placeholder="ابحث بالاسم أو الكود أو الهاتف" oninput="renderCustomers()">
@@ -142,7 +138,6 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
   <button class="btn primary mt" onclick="addCustomer()">حفظ العميل</button>
 </div></section>
 
-<!-- الفاتورة -->
 <section id="invoices" class="screen"><div class="card">
   <h3 class="card-title">🧾 فاتورة بيع جديدة</h3>
   <div class="status" id="invoiceGate"></div>
@@ -168,7 +163,6 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
   <button class="btn gold mt" onclick="shareInvoice()">مشاركة الفاتورة واتساب</button>
 </div></section>
 
-<!-- المخزن -->
 <section id="warehouse" class="screen"><div class="card">
   <h3 class="card-title">📦 إذن صرف البضاعة</h3>
   <label>اسم المندوب</label><input id="issueRep" readonly>
@@ -179,7 +173,6 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
   <button class="btn gold" onclick="confirmIssue()">اعتماد إذن الصرف وبدء البيع</button>
 </div></section>
 
-<!-- الجرد -->
 <section id="inventory" class="screen"><div class="card">
   <h3 class="card-title">📊 جرد السيارة</h3>
   <div class="status" id="inventoryStatus">احسب الجرد عشان تشوف المنصرف والمباع والمرتجع.</div>
@@ -188,7 +181,6 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
   <button class="btn gold mt" onclick="approveInventory()">اعتماد الجرد وإغلاق اليوم</button>
 </div></section>
 
-<!-- المديونيات والتحصيل -->
 <section id="debts" class="screen"><div class="card">
   <h3 class="card-title">💰 المديونيات والتحصيل</h3>
   <div class="status big" id="debtTotal"></div>
@@ -200,7 +192,6 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
   <button class="btn primary mt" onclick="doCollection()">تأكيد التحصيل</button>
 </div></section>
 
-<!-- التقارير -->
 <section id="reports" class="screen"><div class="card">
   <h3 class="card-title">📈 التقارير اليومية</h3>
   <div class="status" id="reportSummary"></div>
@@ -212,7 +203,6 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
   <button class="btn gold mt" onclick="shareCollectionReport()">مشاركة تقرير التحصيل واتساب</button>
 </div></section>
 
-<!-- الاستيراد -->
 <section id="import" class="screen"><div class="card">
   <h3 class="card-title">📥 استيراد العملاء والأصناف</h3>
   <label>نوع البيانات</label>
@@ -229,7 +219,6 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
   الفاصلة بين الأعمدة لازم تكون , مش ;</div>
 </div></section>
 
-<!-- الإعدادات -->
 <section id="settings" class="screen"><div class="card">
   <div id="usersBox">
     <h3 class="card-title">👥 صلاحيات المستخدمين</h3>
@@ -275,28 +264,21 @@ let db={customers:[],products:[],invoices:[],collections:[],stockReceipts:[],
 dailyCounts:[],settings:{adminPin:"1234",users:{},repPrefixes:{}}};
 let currentUser=null,selectedRoute="",invoiceItems=[],issueItems=[],
 currentInvoice=null,pendingImport=[],importType="customers";
-
 const $=id=>document.getElementById(id);
 const money=v=>Number(v||0).toLocaleString("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2});
-const today=()=>{const d=new Date();return d.getFullYear()+"-"+
-String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const makeId=p=>p+"-"+Date.now()+"-"+Math.floor(Math.random()*10000);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const escJS=v=>String(v??"").replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/[\r\n]/g," ");
-function parseAmount(v){let s=String(v??"").trim()
-  .replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/جنيه/g,"").trim();
+function parseAmount(v){let s=String(v??"").trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/جنيه/g,"").trim();
   if(/^\(.*\)$/.test(s))s="-"+s.slice(1,-1);
-  if(/^-?\d+,\d{1,2}$/.test(s))s=s.replace(",",".");
-  else s=s.replace(/,/g,"");
+  if(/^-?\d+,\d{1,2}$/.test(s))s=s.replace(",",".");else s=s.replace(/,/g,"");
   const n=Number(s);return Number.isFinite(n)?n:0}
-
 function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){alert("تعذر حفظ البيانات")}}
 function loadDB(){try{const s=localStorage.getItem(DB_KEY);if(s){const d=JSON.parse(s);
   Object.keys(db).forEach(k=>{if(d[k]!==undefined)db[k]=d[k]});
-  db.settings.users=db.settings.users||{};
-  db.settings.repPrefixes=db.settings.repPrefixes||{}}}catch(e){}}
+  db.settings.users=db.settings.users||{};db.settings.repPrefixes=db.settings.repPrefixes||{}}}catch(e){}}
 loadDB();
-
 function openScreen(id,btn){
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
   $(id).classList.add("active");window.scrollTo(0,0);
@@ -307,8 +289,6 @@ function openScreen(id,btn){
     invoices:renderInvoiceScreen,warehouse:fillIssueProducts,debts:renderDebts,
     reports:renderReports,settings:renderUsers}[id]||function(){})();
 }
-
-/* الدخول */
 function loginUser(){
   const role=$("loginRole").value,name=$("loginName").value.trim(),pin=$("loginPassword").value.trim();
   if(!name||!pin)return alert("اكتب الاسم والرقم السري");
@@ -316,211 +296,131 @@ function loginUser(){
   else{const saved=db.settings.users[role+":"+name];
     if(!saved)return alert("المستخدم ده مش متسجل. المدير يضيفه من الإعدادات الأول");
     if(saved!==pin)return alert("الرقم السري غلط")}
-  currentUser={name,role};
-  localStorage.setItem("alrawda_current_user",JSON.stringify(currentUser));
-  enterApp();
+  currentUser={name,role};localStorage.setItem("alrawda_current_user",JSON.stringify(currentUser));enterApp();
 }
-function enterApp(){
-  $("userBadge").textContent=currentUser.name;$("userBadge").classList.remove("hidden");
+function enterApp(){$("userBadge").textContent=currentUser.name;$("userBadge").classList.remove("hidden");
   $("mainNav").classList.remove("hidden");$("issueRep").value=currentUser.name;
-  $("welcome").textContent="أهلاً "+currentUser.name+" 🐔";
-  openScreen("home");
-}
-function logoutUser(){if(!confirm("تسجيل الخروج؟"))return;
-  localStorage.removeItem("alrawda_current_user");location.reload()}
-
-/* صلاحيات المستخدمين */
+  $("welcome").textContent="أهلاً "+currentUser.name+" 🐔";openScreen("home")}
+function logoutUser(){if(!confirm("تسجيل الخروج؟"))return;localStorage.removeItem("alrawda_current_user");location.reload()}
 const roleName=r=>r==="warehouse"?"أمين مخزن":"مندوب مبيعات";
-function repPrefix(name,role){
-  if(role!=="rep")return "9";
+function repPrefix(name,role){if(role!=="rep")return "9";
   if(db.settings.repPrefixes[name])return db.settings.repPrefixes[name];
   const used=Object.values(db.settings.repPrefixes);let p=1;
   while(used.includes(String(p))&&p<9)p++;
-  db.settings.repPrefixes[name]=String(p);saveDB();return String(p);
-}
-function renderUsers(){
-  const box=$("usersBox");
+  db.settings.repPrefixes[name]=String(p);saveDB();return String(p)}
+function renderUsers(){const box=$("usersBox");
   if(currentUser?.role!=="admin"){box.classList.add("hidden");return}
-  box.classList.remove("hidden");
-  const users=Object.keys(db.settings.users||{});
-  const reps=users.filter(k=>k.startsWith("rep:"))
-    .map(k=>{const n=k.slice(4);return n+": أكواد عملائه تبدأ بـ "+repPrefix(n,"rep")});
+  box.classList.remove("hidden");const users=Object.keys(db.settings.users||{});
+  const reps=users.filter(k=>k.startsWith("rep:")).map(k=>{const n=k.slice(4);return n+": أكواد عملائه تبدأ بـ "+repPrefix(n,"rep")});
   $("usersList").innerHTML=(reps.length?'<div class="status">'+reps.join("<br>")+"</div>":"")+
-    (users.length?users.map(key=>{
-    const [role,...rest]=key.split(":");const name=rest.join(":");
-    return `<div class="item"><div class="irow">
-      <b class="big">${esc(name)}</b><span class="badge">${roleName(role)}</span></div>
-      <div class="grid mt">
-        <button class="btn secondary" onclick="resetUserPin('${escJS(key)}')">تغيير الرقم السري</button>
-        <button class="btn danger" onclick="deleteUser('${escJS(key)}')">حذف</button>
-      </div></div>`;
-  }).join(""):"<p>لسه مفيش مستخدمين، ضيف أول مندوب من فوق.</p>");
-}
-function addUser(){
-  if(currentUser?.role!=="admin")return alert("الإضافة للمدير بس");
+    (users.length?users.map(key=>{const [role,...rest]=key.split(":");const name=rest.join(":");
+    return `<div class="item"><div class="irow"><b class="big">${esc(name)}</b><span class="badge">${roleName(role)}</span></div>
+      <div class="grid mt"><button class="btn secondary" onclick="resetUserPin('${escJS(key)}')">تغيير الرقم السري</button>
+      <button class="btn danger" onclick="deleteUser('${escJS(key)}')">حذف</button></div></div>`}).join("")
+    :"<p>لسه مفيش مستخدمين، ضيف أول مندوب من فوق.</p>")}
+function addUser(){if(currentUser?.role!=="admin")return alert("الإضافة للمدير بس");
   const role=$("newUserRole").value,name=$("newUserName").value.trim(),pin=$("newUserPin").value.trim();
-  if(!name)return alert("اكتب اسم المستخدم");
-  if(pin.length<4)return alert("الرقم السري 4 أرقام على الأقل");
-  const key=role+":"+name;
-  if(db.settings.users[key])return alert("المستخدم ده متسجل خلاص بنفس الاسم والدور");
-  db.settings.users[key]=pin;
-  if(role==="rep")repPrefix(name,role);
+  if(!name)return alert("اكتب اسم المستخدم");if(pin.length<4)return alert("الرقم السري 4 أرقام على الأقل");
+  const key=role+":"+name;if(db.settings.users[key])return alert("المستخدم ده متسجل خلاص بنفس الاسم والدور");
+  db.settings.users[key]=pin;if(role==="rep")repPrefix(name,role);
   saveDB();$("newUserName").value="";$("newUserPin").value="";renderUsers();
-  alert("تمت إضافة "+roleName(role)+": "+name);
-}
-function deleteUser(key){
-  if(currentUser?.role!=="admin")return alert("الحذف للمدير بس");
+  alert("تمت إضافة "+roleName(role)+": "+name)}
+function deleteUser(key){if(currentUser?.role!=="admin")return alert("الحذف للمدير بس");
   const name=key.split(":").slice(1).join(":");
   if(!confirm("حذف "+name+"؟ مش هيعرف يدخل التطبيق تاني، وبياناته القديمة هتفضل موجودة."))return;
-  delete db.settings.users[key];saveDB();renderUsers();alert("تم حذف "+name);
-}
-function resetUserPin(key){
-  const pin=prompt("الرقم السري الجديد (4 أرقام على الأقل)");
-  if(pin===null)return;
+  delete db.settings.users[key];saveDB();renderUsers();alert("تم حذف "+name)}
+function resetUserPin(key){const pin=prompt("الرقم السري الجديد (4 أرقام على الأقل)");if(pin===null)return;
   if(pin.trim().length<4)return alert("الرقم السري قصير");
-  db.settings.users[key]=pin.trim();saveDB();alert("تم تغيير الرقم السري");
-}
-
-function renderHome(){
-  const inv=db.invoices.filter(i=>i.date===today());
+  db.settings.users[key]=pin.trim();saveDB();alert("تم تغيير الرقم السري")}
+function renderHome(){const inv=db.invoices.filter(i=>i.date===today());
   $("homeSales").textContent=money(inv.reduce((s,i)=>s+i.total,0));
   $("homeInvoices").textContent=inv.length;
   $("homeDebts").textContent=money(db.customers.reduce((s,c)=>s+Number(c.balance||0),0));
   const r=getTodayReceipt();
   $("dayStatus").textContent=(selectedRoute?"خط سير اليوم: "+selectedRoute+" | ":"لسه مخترتش خط سير اليوم | ")+
-    (r?(r.closed?"اليوم اتقفل بالجرد":"إذن الصرف متسجل، تقدر تبيع"):"لسه مسجلتش إذن الصرف");
-}
-
-/* خط السير والعملاء */
+    (r?(r.closed?"اليوم اتقفل بالجرد":"إذن الصرف متسجل، تقدر تبيع"):"لسه مسجلتش إذن الصرف")}
 function renderRouteCustomers(){
   const routes=[...new Set(db.customers.map(c=>c.route).filter(Boolean))];
   const cur=$("dailyRoute").value||selectedRoute;
-  $("dailyRoute").innerHTML='<option value="">اختر خط السير</option>'+
-    routes.map(r=>`<option ${r===cur?"selected":""}>${esc(r)}</option>`).join("");
+  $("dailyRoute").innerHTML='<option value="">اختر خط السير</option>'+routes.map(r=>`<option ${r===cur?"selected":""}>${esc(r)}</option>`).join("");
   selectedRoute=$("dailyRoute").value;
-  if(selectedRoute)localStorage.setItem("alrawda_route",
-    JSON.stringify({route:selectedRoute,date:today(),rep:currentUser.name}));
+  if(selectedRoute)localStorage.setItem("alrawda_route",JSON.stringify({route:selectedRoute,date:today(),rep:currentUser.name}));
   const list=db.customers.filter(c=>c.route===selectedRoute);
-  $("routeCustomers").innerHTML=!selectedRoute
-    ?"<p>اختر خط السير، ولو القائمة فاضية يبقى لسه مستوردتش العملاء.</p>"
-    :(list.map(c=>custCard(c)).join("")||"<p>مفيش عملاء في الخط ده</p>");
-}
+  $("routeCustomers").innerHTML=!selectedRoute?"<p>اختر خط السير، ولو القائمة فاضية يبقى لسه مستوردتش العملاء.</p>"
+    :(list.map(c=>custCard(c)).join("")||"<p>مفيش عملاء في الخط ده</p>")}
 function custCard(c){return `<div class="item"><div class="irow"><b class="big">${esc(c.name)}</b>
   <span class="badge ${Number(c.balance||0)>0?"debt":""}">${money(c.balance||0)} جنيه</span></div>
   <div class="muted">الكود: ${esc(c.code)}<br>${esc(c.address||"")}<br>${esc(c.phone||"")}<br>خط السير: ${esc(c.route||"")}</div>
   <button class="btn primary mt" onclick="startInvoice('${escJS(c.code)}')">فاتورة للعميل</button></div>`}
-function renderCustomers(){
-  const q=($("customerSearch").value||"").trim();
-  const list=db.customers.filter(c=>!q||c.name.includes(q)||
-    String(c.code).includes(q)||String(c.phone||"").includes(q));
-  $("customersList").innerHTML=list.map(custCard).join("")||"<p>لا يوجد عملاء</p>";
-}
-function nextCustomerCode(){
-  const prefix=repPrefix(currentUser.name,currentUser.role);
-  let max=0;
+function renderCustomers(){const q=($("customerSearch").value||"").trim();
+  const list=db.customers.filter(c=>!q||c.name.includes(q)||String(c.code).includes(q)||String(c.phone||"").includes(q));
+  $("customersList").innerHTML=list.map(custCard).join("")||"<p>لا يوجد عملاء</p>"}
+function nextCustomerCode(){const prefix=repPrefix(currentUser.name,currentUser.role);let max=0;
   db.customers.forEach(c=>{const code=String(c.code);
     if(code.length===4&&code.startsWith(prefix))max=Math.max(max,Number(code.slice(1)))});
-  let seq=max,code;
-  do{seq++;code=prefix+String(seq).padStart(3,"0")}
-  while(db.customers.some(c=>String(c.code)===code));
-  return code;
-}
-function showNextCode(){
-  $("custCode").placeholder="سيبه فاضي وهيتولد تلقائي: "+nextCustomerCode();
-}
-function addCustomer(){
-  const name=$("custName").value.trim();
-  if(!name)return alert("اكتب اسم العميل");
-  let code=$("custCode").value.trim();const isNew=!code;
-  if(isNew)code=nextCustomerCode();
+  let seq=max,code;do{seq++;code=prefix+String(seq).padStart(3,"0")}
+  while(db.customers.some(c=>String(c.code)===code));return code}
+function showNextCode(){$("custCode").placeholder="سيبه فاضي وهيتولد تلقائي: "+nextCustomerCode()}
+function addCustomer(){const name=$("custName").value.trim();if(!name)return alert("اكتب اسم العميل");
+  let code=$("custCode").value.trim();const isNew=!code;if(isNew)code=nextCustomerCode();
   const c={code,name,address:$("custAddress").value.trim(),phone:$("custPhone").value.trim(),
     route:$("custRoute").value.trim(),rep:currentUser.name,balance:parseAmount($("custBalance").value)};
   const i=db.customers.findIndex(x=>String(x.code)===code);
   if(i>=0&&!isNew){if(Number(db.customers[i].balance||0)!==0)c.balance=db.customers[i].balance;
     db.customers[i]={...db.customers[i],...c}}else db.customers.push(c);
-  saveDB();
-  ["custCode","custName","custAddress","custPhone","custRoute"].forEach(id=>$(id).value="");
-  $("custBalance").value=0;renderCustomers();showNextCode();
-  alert("تم حفظ العميل\nالكود: "+code);
-}
+  saveDB();["custCode","custName","custAddress","custPhone","custRoute"].forEach(id=>$(id).value="");
+  $("custBalance").value=0;renderCustomers();showNextCode();alert("تم حفظ العميل\nالكود: "+code)}
 function startInvoice(code){openScreen("invoices");$("invoiceCustomer").value=code;showCustDebt()}
-
-/* إذن الصرف */
 function getTodayReceipt(){return db.stockReceipts.find(r=>r.date===today()&&r.rep===currentUser?.name)}
 function fillIssueProducts(){$("issueProduct").innerHTML='<option value="">اختر الصنف</option>'+
   db.products.map(p=>`<option value="${esc(p.code)}">${esc(p.name)}</option>`).join("")}
-function addIssueItem(){
-  const p=db.products.find(x=>String(x.code)===$("issueProduct").value);
+function addIssueItem(){const p=db.products.find(x=>String(x.code)===$("issueProduct").value);
   const qty=Number($("issueQty").value);
   if(!p)return alert("اختر الصنف");if(!(qty>0))return alert("اكتب الكمية المصروفة");
   const old=issueItems.find(x=>String(x.code)===String(p.code));
   if(old)old.qty+=qty;else issueItems.push({code:p.code,name:p.name,qty});
   $("issueQty").value="";
-  $("issueLines").innerHTML=issueItems.map(x=>
-    `<div class="item"><div class="irow"><b>${esc(x.name)}</b><span class="badge">${x.qty}</span></div></div>`).join("");
-}
-function confirmIssue(){
-  if(!issueItems.length)return alert("أضف أصناف إذن الصرف الأول");
+  $("issueLines").innerHTML=issueItems.map(x=>`<div class="item"><div class="irow"><b>${esc(x.name)}</b><span class="badge">${x.qty}</span></div></div>`).join("")}
+function confirmIssue(){if(!issueItems.length)return alert("أضف أصناف إذن الصرف الأول");
   if(getTodayReceipt())return alert("إذن صرف النهاردة متسجل خلاص");
   db.stockReceipts.push({id:makeId("STOCK"),date:today(),rep:currentUser.name,
     items:JSON.parse(JSON.stringify(issueItems)),closed:false});
   saveDB();issueItems=[];$("issueLines").innerHTML="";
-  alert("تم اعتماد إذن الصرف، تقدر تبيع دلوقتي");openScreen("invoices");
-}
-
-/* الفاتورة */
+  alert("تم اعتماد إذن الصرف، تقدر تبيع دلوقتي");openScreen("invoices")}
 function renderInvoiceScreen(){
-  $("invoiceCustomer").innerHTML='<option value="">اختر العميل</option>'+
-    db.customers.map(c=>`<option value="${esc(c.code)}">${esc(c.name)}</option>`).join("");
-  $("invoiceProduct").innerHTML='<option value="">اختر الصنف</option>'+
-    db.products.map(p=>`<option value="${esc(p.code)}">${esc(p.name)} - ${money(p.price)}</option>`).join("");
+  $("invoiceCustomer").innerHTML='<option value="">اختر العميل</option>'+db.customers.map(c=>`<option value="${esc(c.code)}">${esc(c.name)}</option>`).join("");
+  $("invoiceProduct").innerHTML='<option value="">اختر الصنف</option>'+db.products.map(p=>`<option value="${esc(p.code)}">${esc(p.name)} - ${money(p.price)}</option>`).join("");
   const r=getTodayReceipt();
-  $("invoiceGate").textContent=r?(r.closed?"اليوم اتقفل بالجرد، مفيش فواتير جديدة":
-    "إذن الصرف متسجل، تقدر تبيع"):"لازم تسجل إذن الصرف الأول من شاشة المخزن";
-  renderInvoiceLines();
-}
-function showCustDebt(){
-  const c=db.customers.find(x=>String(x.code)===$("invoiceCustomer").value);
+  $("invoiceGate").textContent=r?(r.closed?"اليوم اتقفل بالجرد، مفيش فواتير جديدة":"إذن الصرف متسجل، تقدر تبيع"):"لازم تسجل إذن الصرف الأول من شاشة المخزن";
+  renderInvoiceLines()}
+function showCustDebt(){const c=db.customers.find(x=>String(x.code)===$("invoiceCustomer").value);
   $("custDebtBox").classList.toggle("hidden",!c);
-  if(c)$("custDebtBox").innerHTML="المديونية السابقة: <strong>"+money(c.balance||0)+" جنيه</strong>";
-}
+  if(c)$("custDebtBox").innerHTML="المديونية السابقة: <strong>"+money(c.balance||0)+" جنيه</strong>"}
 function fillPrice(){const p=db.products.find(x=>String(x.code)===$("invoiceProduct").value);
   $("invoicePrice").value=p?p.price:"";calcLine()}
 function calcLine(){const q=Number($("invoiceQty").value)||0,pr=Number($("invoicePrice").value)||0,
   d=Number($("invoiceDiscount").value)||0,net=Math.max(0,pr-d);
   $("netUnitPrice").textContent=money(net);$("lineTotal").textContent=money(net*q)}
-function addInvoiceLine(){
-  const p=db.products.find(x=>String(x.code)===$("invoiceProduct").value);
-  const qty=Number($("invoiceQty").value),price=Number($("invoicePrice").value),
-        discount=Number($("invoiceDiscount").value)||0;
+function addInvoiceLine(){const p=db.products.find(x=>String(x.code)===$("invoiceProduct").value);
+  const qty=Number($("invoiceQty").value),price=Number($("invoicePrice").value),discount=Number($("invoiceDiscount").value)||0;
   if(!p)return alert("اختر الصنف");if(!(qty>0))return alert("اكتب كمية صحيحة");
   if(discount<0||discount>price)return alert("الخصم أكبر من السعر");
-  invoiceItems.push({code:p.code,name:p.name,qty,originalPrice:price,discount,
-    unitPrice:price-discount,total:(price-discount)*qty});
-  renderInvoiceLines();
-}
+  invoiceItems.push({code:p.code,name:p.name,qty,originalPrice:price,discount,unitPrice:price-discount,total:(price-discount)*qty});
+  renderInvoiceLines()}
 function renderInvoiceLines(){
   $("invoiceLines").innerHTML=invoiceItems.map((x,i)=>`<div class="item">
     <div class="irow"><b>${esc(x.name)}</b><span class="badge">${money(x.total)}</span></div>
     <div class="muted">${x.qty} × ${money(x.unitPrice)} جنيه</div>
     <button class="btn danger mt" onclick="invoiceItems.splice(${i},1);renderInvoiceLines()">حذف الصنف</button></div>`).join("");
-  const sub=invoiceItems.reduce((s,x)=>s+x.total,0);
-  const extra=Number($("invoiceTotalDiscount").value)||0;
-  $("invoiceGrandTotal").textContent=money(Math.max(0,sub-extra));
-}
-function saveInvoice(){
-  const r=getTodayReceipt();
-  if(!r)return alert("سجل إذن الصرف الأول");
-  if(r.closed)return alert("اليوم اتقفل بالجرد");
+  const sub=invoiceItems.reduce((s,x)=>s+x.total,0);const extra=Number($("invoiceTotalDiscount").value)||0;
+  $("invoiceGrandTotal").textContent=money(Math.max(0,sub-extra))}
+function saveInvoice(){const r=getTodayReceipt();
+  if(!r)return alert("سجل إذن الصرف الأول");if(r.closed)return alert("اليوم اتقفل بالجرد");
   const cust=db.customers.find(c=>String(c.code)===$("invoiceCustomer").value);
-  if(!cust)return alert("اختر العميل");
-  if(!invoiceItems.length)return alert("أضف صنف واحد على الأقل");
-  const sub=invoiceItems.reduce((s,x)=>s+x.total,0);
-  const extra=Number($("invoiceTotalDiscount").value)||0;
-  const total=Math.max(0,sub-extra);
-  const paid=Number($("invoicePaid").value)||0;
-  const collect=Number($("invoiceCollect").value)||0;
-  const prevDebt=Number(cust.balance||0);
+  if(!cust)return alert("اختر العميل");if(!invoiceItems.length)return alert("أضف صنف واحد على الأقل");
+  const sub=invoiceItems.reduce((s,x)=>s+x.total,0);const extra=Number($("invoiceTotalDiscount").value)||0;
+  const total=Math.max(0,sub-extra);const paid=Number($("invoicePaid").value)||0;
+  const collect=Number($("invoiceCollect").value)||0;const prevDebt=Number(cust.balance||0);
   if(paid<0||paid>total)return alert("المدفوع أكبر من إجمالي الفاتورة");
   if(collect<0||collect>prevDebt)return alert("التحصيل أكبر من المديونية السابقة ("+money(prevDebt)+")");
   const inv={id:makeId("INV"),date:today(),time:new Date().toLocaleTimeString("ar-EG"),
@@ -529,246 +429,245 @@ function saveInvoice(){
     prevDebt,collect,newDebt:prevDebt+(total-paid)-collect};
   cust.balance=inv.newDebt;
   if(collect>0)db.collections.push({id:makeId("COL"),date:today(),time:inv.time,
-    rep:currentUser.name,customerCode:cust.code,customerName:cust.name,
-    amount:collect,balanceAfter:inv.newDebt,invoice:inv.id});
-  db.invoices.push(inv);saveDB();currentInvoice=inv;
-  invoiceItems=[];$("invoicePaid").value=0;$("invoiceCollect").value=0;
-  $("invoiceTotalDiscount").value=0;renderInvoiceLines();showCustDebt();
-  alert("تم حفظ الفاتورة\nالإجمالي: "+money(total)+"\nالمدفوع: "+money(paid)+
-    "\nالمتبقي: "+money(inv.due)+"\nالمديونية السابقة: "+money(prevDebt)+
-    "\nالتحصيل: "+money(collect)+"\nالمديونية الحالية: "+money(inv.newDebt));
-}
-function shareInvoice(){
-  if(!currentInvoice)return alert("احفظ فاتورة الأول");
-  const v=currentInvoice;
+    rep:currentUser.name,customerCode:cust.code,customerName:cust.name,amount:collect,balanceAfter:inv.newDebt,invoice:inv.id});
+  db.invoices.push(inv);saveDB();currentInvoice=inv;invoiceItems=[];
+  $("invoicePaid").value=0;$("invoiceCollect").value=0;$("invoiceTotalDiscount").value=0;
+  renderInvoiceLines();showCustDebt();
+  alert("تم حفظ الفاتورة\nالإجمالي: "+money(total)+"\nالمدفوع: "+money(paid)+"\nالمتبقي: "+money(inv.due)+
+    "\nالمديونية السابقة: "+money(prevDebt)+"\nالتحصيل: "+money(collect)+"\nالمديونية الحالية: "+money(inv.newDebt))}
+function shareInvoice(){if(!currentInvoice)return alert("احفظ فاتورة الأول");const v=currentInvoice;
   const t="🐔 *الروضة للتجارة والتوزيع والدواجن*\nإدارة عبدالرحيم الأنصاري\nفاتورة: "+v.id+
     "\nالعميل: "+v.customerName+"\nالمندوب: "+v.rep+"\n"+
     v.items.map(x=>x.name+" × "+x.qty+" = "+money(x.total)).join("\n")+
     "\nالإجمالي: "+money(v.total)+"\nالمدفوع: "+money(v.paid)+"\nالمتبقي: "+money(v.due)+
     "\nالمديونية السابقة: "+money(v.prevDebt)+"\nالتحصيل: "+money(v.collect)+
     "\n*المديونية الحالية: "+money(v.newDebt)+"*";
-  window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");
-}
-
-/* المديونيات والتحصيل */
-function renderDebts(){
-  const q=($("debtSearch").value||"").trim();
+  window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")}
+function renderDebts(){const q=($("debtSearch").value||"").trim();
   const list=db.customers.filter(c=>!q||c.name.includes(q)||String(c.code).includes(q))
     .sort((a,b)=>Number(b.balance||0)-Number(a.balance||0));
-  $("debtTotal").innerHTML="إجمالي المديونيات: "+money(
-    db.customers.reduce((s,c)=>s+Number(c.balance||0),0))+" جنيه";
-  $("debtList").innerHTML=list.map(c=>`<div class="item"><div class="irow">
-    <b class="big">${esc(c.name)}</b>
+  $("debtTotal").innerHTML="إجمالي المديونيات: "+money(db.customers.reduce((s,c)=>s+Number(c.balance||0),0))+" جنيه";
+  $("debtList").innerHTML=list.map(c=>`<div class="item"><div class="irow"><b class="big">${esc(c.name)}</b>
     <span class="badge ${Number(c.balance||0)>0?"debt":""}">${money(c.balance||0)} جنيه</span></div>
-    <div class="muted">الكود: ${esc(c.code)} - ${esc(c.route||"")} - ${esc(c.phone||"")}</div></div>`).join("")
-    ||"<p>لا يوجد عملاء</p>";
+    <div class="muted">الكود: ${esc(c.code)} - ${esc(c.route||"")} - ${esc(c.phone||"")}</div></div>`).join("")||"<p>لا يوجد عملاء</p>";
   $("collectCustomer").innerHTML='<option value="">اختر العميل</option>'+
-    db.customers.map(c=>`<option value="${esc(c.code)}">${esc(c.name)} - عليه ${money(c.balance||0)}</option>`).join("");
-}
-function doCollection(){
-  const cust=db.customers.find(c=>String(c.code)===$("collectCustomer").value);
+    db.customers.map(c=>`<option value="${esc(c.code)}">${esc(c.name)} - عليه ${money(c.balance||0)}</option>`).join("")}
+function doCollection(){const cust=db.customers.find(c=>String(c.code)===$("collectCustomer").value);
   const amount=Number($("collectAmount").value);
   if(!cust)return alert("اختر العميل");if(!(amount>0))return alert("اكتب مبلغ التحصيل");
-  if(amount>Number(cust.balance||0))
-    return alert("التحصيل أكبر من مديونية العميل ("+money(cust.balance||0)+")");
+  if(amount>Number(cust.balance||0))return alert("التحصيل أكبر من مديونية العميل ("+money(cust.balance||0)+")");
   cust.balance=Number(cust.balance||0)-amount;
-  db.collections.push({id:makeId("COL"),date:today(),
-    time:new Date().toLocaleTimeString("ar-EG"),rep:currentUser.name,
-    customerCode:cust.code,customerName:cust.name,amount,balanceAfter:cust.balance});
+  db.collections.push({id:makeId("COL"),date:today(),time:new Date().toLocaleTimeString("ar-EG"),
+    rep:currentUser.name,customerCode:cust.code,customerName:cust.name,amount,balanceAfter:cust.balance});
   saveDB();$("collectAmount").value="";renderDebts();
-  alert("تم تحصيل "+money(amount)+" من "+cust.name+"\nالمديونية الآن: "+money(cust.balance));
-}
-
-/* الجرد */
+  alert("تم تحصيل "+money(amount)+" من "+cust.name+"\nالمديونية الآن: "+money(cust.balance))}
 function soldQty(){const o={};db.invoices.filter(i=>i.date===today()&&i.rep===currentUser.name)
   .forEach(v=>v.items.forEach(x=>o[x.code]=(o[x.code]||0)+Number(x.qty)));return o}
 function inventoryRows(){const r=getTodayReceipt();if(!r)return null;const s=soldQty();
-  return r.items.map(x=>({code:x.code,name:x.name,issued:x.qty,sold:s[x.code]||0,
-    returned:x.qty-(s[x.code]||0)}))}
-function calculateInventory(){
-  const rows=inventoryRows();if(!rows)return alert("مفيش إذن صرف النهاردة");
+  return r.items.map(x=>({code:x.code,name:x.name,issued:x.qty,sold:s[x.code]||0,returned:x.qty-(s[x.code]||0)}))}
+function calculateInventory(){const rows=inventoryRows();if(!rows)return alert("مفيش إذن صرف النهاردة");
   $("inventoryTable").innerHTML='<div class="table-wrap"><table><tr><th>الصنف</th><th>المنصرف</th><th>المباع</th><th>المرتجع</th></tr>'+
     rows.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.issued}</td><td>${x.sold}</td>
     <td>${x.returned<0?"ناقص "+Math.abs(x.returned):x.returned}</td></tr>`).join("")+"</table></div>";
-  $("inventoryStatus").textContent="اتحسب الجرد، راجعه وبعدين اعتمده.";
-}
-function approveInventory(){
-  const r=getTodayReceipt();if(!r)return alert("مفيش إذن صرف النهاردة");
-  if(r.closed)return alert("الجرد اتعتمد خلاص");
-  const rows=inventoryRows();
+  $("inventoryStatus").textContent="اتحسب الجرد، راجعه وبعدين اعتمده."}
+function approveInventory(){const r=getTodayReceipt();if(!r)return alert("مفيش إذن صرف النهاردة");
+  if(r.closed)return alert("الجرد اتعتمد خلاص");const rows=inventoryRows();
   if(rows.some(x=>x.returned<0)&&!confirm("في أصناف اتباعت أكتر من المنصرف. أعتمد الجرد للمراجعة؟"))return;
   db.dailyCounts.push({id:makeId("COUNT"),date:today(),rep:currentUser.name,items:rows});
   r.closed=true;saveDB();calculateInventory();
-  $("inventoryStatus").textContent="تم اعتماد الجرد وإغلاق اليوم.";
-  alert("تم اعتماد الجرد وإغلاق اليوم");
-}
-
-/* الاستيراد */
-function parseCSV(text){
-  text=text.replace(/^\uFEFF/,"");
-  const firstLine=text.split(/\r?\n/)[0]||"";
-  const count=ch=>(firstLine.split(ch).length-1);
-  const delim=count(";")>count(",")?";":(count("\t")>count(",")?"\t":",");
-  const out=[];
-  text.split(/\r?\n/).forEach(line=>{
-    if(!line.trim())return;const row=[];let v="",q=false;
+  $("inventoryStatus").textContent="تم اعتماد الجرد وإغلاق اليوم.";alert("تم اعتماد الجرد وإغلاق اليوم")}
+function parseCSV(text){text=text.replace(/^\uFEFF/,"");
+  const firstLine=text.split(/\r?\n/)[0]||"";const count=ch=>(firstLine.split(ch).length-1);
+  const delim=count(";")>count(",")?";":(count("\t")>count(",")?"\t":",");const out=[];
+  text.split(/\r?\n/).forEach(line=>{if(!line.trim())return;const row=[];let v="",q=false;
     for(let i=0;i<line.length;i++){const ch=line[i];
       if(ch==='"'){if(q&&line[i+1]==='"'){v+='"';i++}else q=!q}
       else if(ch===delim&&!q){row.push(v.trim());v=""}else v+=ch}
     row.push(v.trim());out.push(row)});return out}
 const normH=v=>String(v||"").trim().replace(/\s+/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").toLowerCase();
 const findCol=(h,names)=>h.findIndex(x=>names.includes(normH(x)));
-function importCSV(){
-  importType=$("importType").value;
-  const file=$("importFile").files[0];
-  if(!file)return alert("اختر ملف CSV الأول");
-  const reader=new FileReader();
-  reader.onload=e=>{
-    const rows=parseCSV(e.target.result);
+function importCSV(){importType=$("importType").value;const file=$("importFile").files[0];
+  if(!file)return alert("اختر ملف CSV الأول");const reader=new FileReader();
+  reader.onload=e=>{const rows=parseCSV(e.target.result);
     if(rows.length<2)return alert("الملف لا يحتوي على بيانات");
     const h=rows[0],col=n=>findCol(h,n);
-    if(importType==="customers"){
-      const iB=col(["الرصيدالافتتاحي","المديونيه","الرصيد","balance"]);
+    if(importType==="customers"){const iB=col(["الرصيدالافتتاحي","المديونيه","الرصيد","balance"]);
       if(iB<0&&!confirm("الملف مفيهوش عمود رصيد افتتاحي، هيتستوردوا برصيد صفر. أكمل؟"))return;
-      pendingImport=rows.slice(1).map(r=>({
-        code:r[col(["كودالعميل","كود"])]||"",name:r[col(["اسمالعميل","الاسم"])]||"",
+      pendingImport=rows.slice(1).map(r=>({code:r[col(["كودالعميل","كود"])]||"",name:r[col(["اسمالعميل","الاسم"])]||"",
         address:r[col(["العنوان"])]||"",phone:r[col(["رقمالهاتف","الهاتف","التليفون","الموبايل"])]||"",
         route:r[col(["خطالسير","السير"])]||"",rep:r[col(["اسمالمندوب","المندوب"])]||"",
         balance:iB>=0?parseAmount(r[iB]):0})).filter(c=>c.code&&c.name);
-    }else{
-      pendingImport=rows.slice(1).map(r=>({
-        code:r[col(["كودالصنف","الكود"])]||"",brand:r[col(["البراند","العلامه"])]||"",
-        name:r[col(["اسمالصنف","الصنف"])]||"",price:parseAmount(r[col(["السعر"])])})
-      ).filter(p=>p.code&&p.name);
-    }
+    }else{pendingImport=rows.slice(1).map(r=>({code:r[col(["كودالصنف","الكود"])]||"",
+        brand:r[col(["البراند","العلامه"])]||"",name:r[col(["اسمالصنف","الصنف"])]||"",
+        price:parseAmount(r[col(["السعر"])])})).filter(p=>p.code&&p.name)}
     $("importMessage").innerHTML=pendingImport.length
-      ?'<div class="status">اتجهز '+pendingImport.length+' سجل.</div>'+
-       '<button class="btn primary" onclick="confirmImport()">تأكيد الاستيراد</button>'
-      :'<div class="status">مفيش بيانات اتقرت. راجع عناوين الأعمدة والفاصلة.</div>';
-  };
-  reader.readAsText(file,"UTF-8");
-}
-function confirmImport(){
-  let added=0,updated=0,kept=0;
+      ?'<div class="status">اتجهز '+pendingImport.length+' سجل.</div><button class="btn primary" onclick="confirmImport()">تأكيد الاستيراد</button>'
+      :'<div class="status">مفيش بيانات اتقرت. راجع عناوين الأعمدة والفاصلة.</div>'};
+  reader.readAsText(file,"UTF-8")}
+function confirmImport(){let added=0,updated=0,kept=0;
   const list=importType==="customers"?db.customers:db.products;
-  pendingImport.forEach(item=>{
-    const i=list.findIndex(o=>String(o.code)===String(item.code));
+  pendingImport.forEach(item=>{const i=list.findIndex(o=>String(o.code)===String(item.code));
     if(i<0){list.push(item);added++;return}
     if(importType==="customers"&&Number(list[i].balance||0)!==0){
       const{balance,...rest}=item;list[i]={...list[i],...rest};kept++;
-    }else list[i]={...list[i],...item};
-    updated++;
-  });
+    }else list[i]={...list[i],...item};updated++});
   saveDB();pendingImport=[];$("importMessage").innerHTML="";
-  alert("تم الاستيراد بنجاح\nالجديد: "+added+"\nالمحدث: "+updated+
-    (kept?"\nعملاء احتفظنا بمديونيتهم الحالية: "+kept:""));
-}
-
-/* التقارير */
+  alert("تم الاستيراد بنجاح\nالجديد: "+added+"\nالمحدث: "+updated+(kept?"\nعملاء احتفظنا بمديونيتهم الحالية: "+kept:""))}
 function downloadCSV(rows,name){
   const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
-  a.download=name;a.click();URL.revokeObjectURL(a.href);
-}
-function renderReports(){
-  const inv=db.invoices.filter(i=>i.date===today());
+  a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function renderReports(){const inv=db.invoices.filter(i=>i.date===today());
   const col=db.collections.filter(c=>c.date===today());
-  const sales=inv.reduce((s,v)=>s+v.total,0),paid=inv.reduce((s,v)=>s+v.paid,0),
-        cash=col.reduce((s,c)=>s+c.amount,0);
-  $("reportSummary").innerHTML="فواتير اليوم: "+inv.length+
-    "<br>مبيعات اليوم: "+money(sales)+"<br>مدفوع من الفواتير: "+money(paid)+
-    "<br>تحصيل اليوم: "+money(cash)+
+  const sales=inv.reduce((s,v)=>s+v.total,0),paid=inv.reduce((s,v)=>s+v.paid,0),cash=col.reduce((s,c)=>s+c.amount,0);
+  $("reportSummary").innerHTML="فواتير اليوم: "+inv.length+"<br>مبيعات اليوم: "+money(sales)+
+    "<br>مدفوع من الفواتير: "+money(paid)+"<br>تحصيل اليوم: "+money(cash)+
     "<br><strong>إجمالي كاش اليوم: "+money(paid+cash)+"</strong>"+
-    "<br>إجمالي المديونيات: "+money(db.customers.reduce((s,c)=>s+Number(c.balance||0),0));
-}
-function exportSalesReport(){
-  const inv=db.invoices.filter(i=>i.date===today());
+    "<br>إجمالي المديونيات: "+money(db.customers.reduce((s,c)=>s+Number(c.balance||0),0))}
+function exportSalesReport(){const inv=db.invoices.filter(i=>i.date===today());
   if(!inv.length)return alert("مفيش فواتير النهاردة");
   const rows=[["التاريخ","رقم الفاتورة","العميل","المندوب","الصنف","الكمية","السعر","الخصم","الصافي","إجمالي الصنف","إجمالي الفاتورة","المدفوع","المتبقي","التحصيل","المديونية الحالية"]];
   inv.forEach(v=>v.items.forEach(x=>rows.push([v.date,v.id,v.customerName,v.rep,x.name,x.qty,
     x.originalPrice,x.discount,x.unitPrice,x.total,v.total,v.paid,v.due,v.collect,v.newDebt])));
   rows.push(["إجمالي مبيعات اليوم","","","","","","","","","",
     inv.reduce((s,v)=>s+v.total,0),inv.reduce((s,v)=>s+v.paid,0),inv.reduce((s,v)=>s+v.due,0),"",""]);
-  downloadCSV(rows,"تقرير-المبيعات-"+today()+".csv");
-}
-function exportCollectionReport(){
-  const col=db.collections.filter(c=>c.date===today());
+  downloadCSV(rows,"تقرير-المبيعات-"+today()+".csv")}
+function exportCollectionReport(){const col=db.collections.filter(c=>c.date===today());
   if(!col.length)return alert("مفيش تحصيل النهاردة");
   const rows=[["التاريخ","الوقت","العميل","الكود","المندوب","المبلغ","المديونية بعد التحصيل"]];
   col.forEach(c=>rows.push([c.date,c.time,c.customerName,c.customerCode,c.rep,c.amount,c.balanceAfter]));
   rows.push(["إجمالي تحصيل اليوم","","","","",col.reduce((s,c)=>s+c.amount,0),""]);
-  downloadCSV(rows,"تقرير-التحصيل-"+today()+".csv");
-}
-function exportInventoryReport(){
-  const rec=db.dailyCounts.filter(r=>r.date===today());
+  downloadCSV(rows,"تقرير-التحصيل-"+today()+".csv")}
+function exportInventoryReport(){const rec=db.dailyCounts.filter(r=>r.date===today());
   const rows=[["التاريخ","المندوب","كود الصنف","اسم الصنف","المنصرف","المباع","المرتجع"]];
-  if(rec.length)rec.forEach(r=>r.items.forEach(x=>
-    rows.push([r.date,r.rep,x.code,x.name,x.issued,x.sold,Math.max(0,x.returned)])));
+  if(rec.length)rec.forEach(r=>r.items.forEach(x=>rows.push([r.date,r.rep,x.code,x.name,x.issued,x.sold,Math.max(0,x.returned)])));
   else{const live=inventoryRows();if(!live)return alert("مفيش إذن صرف ولا جرد النهاردة");
     live.forEach(x=>rows.push([today(),currentUser.name,x.code,x.name,x.issued,x.sold,Math.max(0,x.returned)]))}
-  downloadCSV(rows,"تقرير-الجرد-"+today()+".csv");
-}
-function exportDebtsReport(){
-  const rows=[["كود العميل","اسم العميل","الهاتف","خط السير","المديونية"]];
+  downloadCSV(rows,"تقرير-الجرد-"+today()+".csv")}
+function exportDebtsReport(){const rows=[["كود العميل","اسم العميل","الهاتف","خط السير","المديونية"]];
   db.customers.forEach(c=>rows.push([c.code,c.name,c.phone||"",c.route||"",Number(c.balance||0)]));
   rows.push(["","","","إجمالي المديونيات",db.customers.reduce((s,c)=>s+Number(c.balance||0),0)]);
-  downloadCSV(rows,"المديونيات-"+today()+".csv");
-}
-function shareSalesReport(){
-  const inv=db.invoices.filter(i=>i.date===today());
-  const t="🐔 الروضة للتجارة والتوزيع والدواجن\n📊 تقرير مبيعات "+today()+
-    "\nالمندوب: "+currentUser.name+"\nعدد الفواتير: "+inv.length+
-    "\nإجمالي المبيعات: "+money(inv.reduce((s,v)=>s+v.total,0))+
-    "\nالمدفوع: "+money(inv.reduce((s,v)=>s+v.paid,0))+"\n"+
-    inv.map(v=>v.customerName+" | "+money(v.total)).join("\n");
-  window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");
-}
-function shareCollectionReport(){
-  const col=db.collections.filter(c=>c.date===today());
-  const t="🐔 الروضة للتجارة والتوزيع والدواجن\n💰 تقرير تحصيل "+today()+
-    "\nالمندوب: "+currentUser.name+
+  downloadCSV(rows,"المديونيات-"+today()+".csv")}
+function shareSalesReport(){const inv=db.invoices.filter(i=>i.date===today());
+  const t="🐔 الروضة للتجارة والتوزيع والدواجن\n📊 تقرير مبيعات "+today()+"\nالمندوب: "+currentUser.name+
+    "\nعدد الفواتير: "+inv.length+"\nإجمالي المبيعات: "+money(inv.reduce((s,v)=>s+v.total,0))+
+    "\nالمدفوع: "+money(inv.reduce((s,v)=>s+v.paid,0))+"\n"+inv.map(v=>v.customerName+" | "+money(v.total)).join("\n");
+  window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")}
+function shareCollectionReport(){const col=db.collections.filter(c=>c.date===today());
+  const t="🐔 الروضة للتجارة والتوزيع والدواجن\n💰 تقرير تحصيل "+today()+"\nالمندوب: "+currentUser.name+
     "\nإجمالي التحصيل: "+money(col.reduce((s,c)=>s+c.amount,0))+"\n"+
     col.map(c=>c.customerName+" | "+money(c.amount)+" | باقي عليه "+money(c.balanceAfter)).join("\n");
-  window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");
-}
-
-/* الإعدادات */
-function changeAdminPassword(){
-  const v=$("newAdminPassword").value.trim();
+  window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")}
+function changeAdminPassword(){const v=$("newAdminPassword").value.trim();
   if(v.length<4)return alert("اكتب رمز 4 أرقام على الأقل");
-  db.settings.adminPin=v;saveDB();alert("تم تغيير رمز المدير");
-}
-function backupData(){
-  const a=document.createElement("a");
+  db.settings.adminPin=v;saveDB();alert("تم تغيير رمز المدير")}
+function backupData(){const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:"application/json"}));
-  a.download="نسخة-الروضة-"+today()+".json";a.click();URL.revokeObjectURL(a.href);
-}
-function restoreData(){
-  const file=$("backupFile").files[0];
+  a.download="نسخة-الروضة-"+today()+".json";a.click();URL.revokeObjectURL(a.href)}
+function restoreData(){const file=$("backupFile").files[0];
   if(!file)return alert("اختر ملف النسخة الاحتياطية");
   if(!confirm("الاستعادة هتستبدل البيانات الحالية. أكمل؟"))return;
   const r=new FileReader();
   r.onload=e=>{try{const d=JSON.parse(e.target.result);
     Object.keys(db).forEach(k=>{if(d[k]!==undefined)db[k]=d[k]});
-    saveDB();alert("تمت الاستعادة");location.reload()}
-    catch(err){alert("الملف ده مش نسخة احتياطية سليمة")}};
-  r.readAsText(file,"UTF-8");
-}
-
-/* تثبيت رقم لكل مندوب متسجل */
-Object.keys(db.settings.users||{}).forEach(key=>{
-  const [role,...rest]=key.split(":");
-  if(role==="rep")repPrefix(rest.join(":"),role);
-});
+    saveDB();alert("تمت الاستعادة");location.reload()}catch(err){alert("الملف ده مش نسخة احتياطية سليمة")}};
+  r.readAsText(file,"UTF-8")}
+Object.keys(db.settings.users||{}).forEach(key=>{const [role,...rest]=key.split(":");
+  if(role==="rep")repPrefix(rest.join(":"),role)});
 saveDB();
-
-/* استرجاع الجلسة وخط السير */
 try{const s=JSON.parse(localStorage.getItem("alrawda_current_user"));
   if(s&&s.name){currentUser=s;
     const r=JSON.parse(localStorage.getItem("alrawda_route")||"null");
     if(r&&r.date===today()&&r.rep===s.name)selectedRoute=r.route;
     enterApp()}}catch(e){}
+</script>
+
+<script>
+/* مشاركة واتساب + فلترة خط السير + أذون صرف متعددة + فاتورة عجز */
+db.shortages=db.shortages||[];
+function shareWhats(text){window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank")}
+downloadCSV=function(rows,name){
+  if(window.Android&&Android.saveFile){Android.saveFile(name,
+    "\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n"));return}
+  shareWhats(rows.map(r=>r.join(" | ")).join("\n"))};
+function shareInventoryWhats(){const rows=inventoryRows();if(!rows)return alert("مفيش إذن صرف النهاردة");
+  shareWhats("🐔 الروضة للتجارة والتوزيع والدواجن\n📊 تقرير جرد "+today()+"\nالمندوب: "+currentUser.name+"\n"+
+    rows.map(x=>x.name+" | منصرف "+x.issued+" | مباع "+x.sold+" | مرتجع "+Math.max(0,x.returned)+
+      (x.returned<0?" | عجز "+Math.abs(x.returned):"")).join("\n"))}
+function shareDebtsWhats(){const list=db.customers.filter(c=>Number(c.balance||0)!==0);
+  shareWhats("🐔 الروضة للتجارة والتوزيع والدواجن\n💰 المديونيات "+today()+"\nالمندوب: "+currentUser.name+"\n"+
+    list.map(c=>c.name+" ("+c.code+") | "+money(c.balance)).join("\n")+
+    "\nإجمالي المديونيات: "+money(db.customers.reduce((s,c)=>s+Number(c.balance||0),0)))}
+(function(){document.querySelector("#reports .card").insertAdjacentHTML("beforeend",
+  '<button class="btn gold mt" onclick="shareInventoryWhats()">مشاركة تقرير الجرد واتساب</button>'+
+  '<button class="btn gold mt" onclick="shareDebtsWhats()">مشاركة المديونيات واتساب</button>')})();
+
+function routeCustomers(){return selectedRoute?db.customers.filter(c=>c.route===selectedRoute):db.customers}
+const _renderCustomers=renderCustomers;
+renderCustomers=function(){const q=($("customerSearch").value||"").trim();
+  const list=routeCustomers().filter(c=>!q||c.name.includes(q)||String(c.code).includes(q)||String(c.phone||"").includes(q));
+  $("customersList").innerHTML=(selectedRoute?'<div class="status">عملاء '+esc(selectedRoute)+' بس ('+list.length+' عميل)</div>':"")+
+    (list.map(custCard).join("")||"<p>لا يوجد عملاء في خط السير ده</p>")};
+const _renderInvoiceScreen=renderInvoiceScreen;
+renderInvoiceScreen=function(){_renderInvoiceScreen();
+  $("invoiceCustomer").innerHTML='<option value="">اختر العميل'+(selectedRoute?" - "+esc(selectedRoute):"")+'</option>'+
+    routeCustomers().map(c=>`<option value="${esc(c.code)}">${esc(c.name)}</option>`).join("")};
+const _renderDebts=renderDebts;
+renderDebts=function(){_renderDebts();if(!selectedRoute)return;
+  const q=($("debtSearch").value||"").trim();
+  const list=routeCustomers().filter(c=>!q||c.name.includes(q)||String(c.code).includes(q))
+    .sort((a,b)=>Number(b.balance||0)-Number(a.balance||0));
+  $("debtList").innerHTML='<div class="status">عملاء '+esc(selectedRoute)+' بس</div>'+
+    (list.map(c=>`<div class="item"><div class="irow"><b class="big">${esc(c.name)}</b>
+    <span class="badge ${Number(c.balance||0)>0?"debt":""}">${money(c.balance||0)} جنيه</span></div>
+    <div class="muted">الكود: ${esc(c.code)} - ${esc(c.route||"")} - ${esc(c.phone||"")}</div></div>`).join("")
+    ||"<p>لا يوجد عملاء في خط السير ده</p>");
+  $("collectCustomer").innerHTML='<option value="">اختر العميل</option>'+
+    routeCustomers().map(c=>`<option value="${esc(c.code)}">${esc(c.name)} - عليه ${money(c.balance||0)}</option>`).join("")};
+
+function todayReceipts(){return db.stockReceipts.filter(r=>r.date===today()&&r.rep===currentUser?.name)}
+getTodayReceipt=function(){const list=todayReceipts();if(!list.length)return null;
+  return {id:list.map(r=>r.id).join(", "),date:today(),rep:currentUser.name,
+    closed:list.every(r=>r.closed),
+    items:Object.values(list.reduce((acc,r)=>{r.items.forEach(x=>{
+      if(!acc[x.code])acc[x.code]={code:x.code,name:x.name,qty:0};
+      acc[x.code].qty+=Number(x.qty)});return acc},{})).map(x=>({code:x.code,name:x.name,qty:x.qty}))}};
+confirmIssue=function(){if(!issueItems.length)return alert("أضف أصناف إذن الصرف الأول");
+  const list=todayReceipts();
+  if(list.length&&list.every(r=>r.closed))return alert("اليوم اتقفل بالجرد، مفيش أذون جديدة");
+  db.stockReceipts.push({id:makeId("STOCK"),date:today(),rep:currentUser.name,
+    items:JSON.parse(JSON.stringify(issueItems)),closed:false});
+  saveDB();issueItems=[];$("issueLines").innerHTML="";
+  alert("تم اعتماد إذن الصرف رقم "+(list.length+1)+" النهاردة.\nلو نسيت صنف، اعمل إذن صرف تاني عادي وهيتجمع في الجرد.");
+  openScreen("invoices")};
+approveInventory=function(){const list=todayReceipts();if(!list.length)return alert("مفيش إذن صرف النهاردة");
+  if(list.every(r=>r.closed))return alert("الجرد اتعتمد خلاص");
+  const rows=inventoryRows();
+  if(rows.some(x=>x.returned<0)&&!confirm("في عجز في أصناف. أعتمد الجرد؟"))return;
+  db.dailyCounts.push({id:makeId("COUNT"),date:today(),rep:currentUser.name,items:rows});
+  list.forEach(r=>r.closed=true);saveDB();calculateInventory();
+  $("inventoryStatus").textContent="تم اعتماد الجرد وإغلاق اليوم.";
+  alert("تم اعتماد الجرد وإغلاق اليوم")};
+
+function shortageInvoice(){const rows=inventoryRows();if(!rows)return alert("مفيش إذن صرف النهاردة");
+  const short=rows.filter(x=>x.returned<0);
+  if(!short.length)return alert("مفيش عجز، الجرد سليم ✅");
+  const rec={id:makeId("SHORT"),date:today(),rep:currentUser.name,
+    items:short.map(x=>({code:x.code,name:x.name,issued:x.issued,sold:x.sold,shortage:Math.abs(x.returned)}))};
+  db.shortages.push(rec);saveDB();
+  const text="🐔 *الروضة للتجارة والتوزيع والدواجن*\n🧾 *فاتورة عجز*\nرقم: "+rec.id+
+    "\nالتاريخ: "+rec.date+"\nالمندوب: *"+rec.rep+"*\n"+
+    rec.items.map(x=>x.name+" | منصرف "+x.issued+" | مباع "+x.sold+" | *العجز "+x.shortage+"*").join("\n");
+  if(window.Android&&Android.saveFile)
+    Android.saveFile("فاتورة-عجز-"+rec.rep+"-"+today()+".csv",
+      "\uFEFF"+[["فاتورة عجز",rec.id],["التاريخ",rec.date],["المندوب",rec.rep],
+      ["كود الصنف","اسم الصنف","المنصرف","المباع","العجز"],
+      ...rec.items.map(x=>[x.code,x.name,x.issued,x.sold,x.shortage])]
+      .map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n"));
+  shareWhats(text)}
+(function(){document.querySelector("#inventory .card").insertAdjacentHTML("beforeend",
+  '<button class="btn danger mt" onclick="shortageInvoice()">🧾 فاتورة عجز بالنقص</button>')})();
 </script>
 </body>
 </html>
