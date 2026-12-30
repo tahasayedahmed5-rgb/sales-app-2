@@ -284,8 +284,10 @@ const makeId=p=>p+"-"+Date.now()+"-"+Math.floor(Math.random()*10000);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const escJS=v=>String(v??"").replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/[\r\n]/g," ");
 function parseAmount(v){let s=String(v??"").trim()
-  .replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/,/g,"").replace(/جنيه/g,"").trim();
+  .replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/جنيه/g,"").trim();
   if(/^\(.*\)$/.test(s))s="-"+s.slice(1,-1);
+  if(/^-?\d+,\d{1,2}$/.test(s))s=s.replace(",",".");
+  else s=s.replace(/,/g,"");
   const n=Number(s);return Number.isFinite(n)?n:0}
 
 function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){alert("تعذر حفظ البيانات")}}
@@ -602,12 +604,17 @@ function approveInventory(){
 }
 
 /* الاستيراد */
-function parseCSV(text){const out=[];
-  text.replace(/^\uFEFF/,"").split(/\r?\n/).forEach(line=>{
+function parseCSV(text){
+  text=text.replace(/^\uFEFF/,"");
+  const firstLine=text.split(/\r?\n/)[0]||"";
+  const count=ch=>(firstLine.split(ch).length-1);
+  const delim=count(";")>count(",")?";":(count("\t")>count(",")?"\t":",");
+  const out=[];
+  text.split(/\r?\n/).forEach(line=>{
     if(!line.trim())return;const row=[];let v="",q=false;
     for(let i=0;i<line.length;i++){const ch=line[i];
       if(ch==='"'){if(q&&line[i+1]==='"'){v+='"';i++}else q=!q}
-      else if(ch===","&&!q){row.push(v.trim());v=""}else v+=ch}
+      else if(ch===delim&&!q){row.push(v.trim());v=""}else v+=ch}
     row.push(v.trim());out.push(row)});return out}
 const normH=v=>String(v||"").trim().replace(/\s+/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").toLowerCase();
 const findCol=(h,names)=>h.findIndex(x=>names.includes(normH(x)));
