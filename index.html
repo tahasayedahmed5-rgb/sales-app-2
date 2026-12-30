@@ -69,26 +69,20 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
 </style>
 </head>
 <body>
-
 <header><div class="hrow">
   <div class="logo">🐔</div>
   <div><div class="htitle">الروضة للتجارة والتوزيع والدواجن</div>
   <div class="hsub">إدارة عبدالرحيم الأنصاري</div></div>
   <div id="userBadge" class="hidden"></div>
 </div></header>
-
 <main>
 <section id="login" class="screen active"><div class="card" style="margin-top:26px">
   <div class="login-logo">🐔</div>
   <h2 class="card-title" style="text-align:center;font-size:26px">تسجيل الدخول</h2>
   <label>نوع المستخدم</label>
-  <select id="loginRole">
-    <option value="rep">مندوب مبيعات</option>
-    <option value="warehouse">مسؤول المخزن</option>
-    <option value="admin">مدير النظام</option>
-  </select>
-  <label>اسم المستخدم</label>
-  <input id="loginName" placeholder="اكتب اسمك">
+  <select id="loginRole"><option value="rep">مندوب مبيعات</option>
+  <option value="warehouse">مسؤول المخزن</option><option value="admin">مدير النظام</option></select>
+  <label>اسم المستخدم</label><input id="loginName" placeholder="اكتب اسمك">
   <label>الرقم السري</label>
   <input id="loginPassword" type="password" inputmode="numeric" placeholder="الرقم السري">
   <button class="btn primary mt" onclick="loginUser()">دخول التطبيق</button>
@@ -101,8 +95,7 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
     <div class="kpi"><small>فواتير اليوم</small><strong id="homeInvoices">0</strong></div>
     <div class="kpi"><small>المديونيات</small><strong id="homeDebts">0</strong></div>
   </div>
-  <div class="card">
-    <h3 class="card-title" id="welcome">مرحباً بك 🐔</h3>
+  <div class="card"><h3 class="card-title" id="welcome">مرحباً بك 🐔</h3>
     <div class="status" id="dayStatus"></div>
     <div class="grid">
       <button class="btn primary" onclick="openScreen('route')">🛣️<br>خط سير اليوم</button>
@@ -113,16 +106,13 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
       <button class="btn secondary" onclick="openScreen('customers')">👥<br>العملاء</button>
       <button class="btn secondary" onclick="openScreen('import')">📥<br>الاستيراد</button>
       <button class="btn secondary" onclick="openScreen('settings')">⚙️<br>الإعدادات</button>
-    </div>
-  </div>
+    </div></div>
 </section>
 
 <section id="route" class="screen"><div class="card">
   <h3 class="card-title">🛣️ خط سير اليوم</h3>
-  <label>اختيار خط السير</label>
-  <select id="dailyRoute" onchange="renderRouteCustomers()"></select>
-  <div id="routeCustomers" class="mt"></div>
-</div></section>
+  <label>اختيار خط السير</label><select id="dailyRoute" onchange="renderRouteCustomers()"></select>
+  <div id="routeCustomers" class="mt"></div></div></section>
 
 <section id="customers" class="screen"><div class="card">
   <h3 class="card-title">👥 العملاء</h3>
@@ -135,8 +125,7 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
   <label>رقم الهاتف</label><input id="custPhone" inputmode="tel">
   <label>خط السير</label><input id="custRoute">
   <label>الرصيد الافتتاحي (المديونية)</label><input id="custBalance" type="number" value="0">
-  <button class="btn primary mt" onclick="addCustomer()">حفظ العميل</button>
-</div></section>
+  <button class="btn primary mt" onclick="addCustomer()">حفظ العميل</button></div></section>
 
 <section id="invoices" class="screen"><div class="card">
   <h3 class="card-title">🧾 فاتورة بيع جديدة</h3>
@@ -160,8 +149,7 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
   <label>المدفوع نقداً</label><input id="invoicePaid" type="number" value="0">
   <label>تحصيل من المديونية السابقة</label><input id="invoiceCollect" type="number" value="0">
   <button class="btn primary mt" onclick="saveInvoice()">حفظ الفاتورة</button>
-  <button class="btn gold mt" onclick="shareInvoice()">مشاركة الفاتورة واتساب</button>
-</div></section>
+  <button class="btn gold mt" onclick="shareInvoice()">مشاركة الفاتورة واتساب</button></div></section>
 
 <section id="warehouse" class="screen"><div class="card">
   <h3 class="card-title">📦 إذن صرف البضاعة</h3>
@@ -170,16 +158,14 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
   <label>الكمية المصروفة</label><input id="issueQty" type="number" min="0.01">
   <button class="btn secondary mt" onclick="addIssueItem()">إضافة للصرف</button>
   <div id="issueLines" class="mt"></div>
-  <button class="btn gold" onclick="confirmIssue()">اعتماد إذن الصرف وبدء البيع</button>
-</div></section>
+  <button class="btn gold" onclick="confirmIssue()">اعتماد إذن الصرف وبدء البيع</button></div></section>
 
 <section id="inventory" class="screen"><div class="card">
   <h3 class="card-title">📊 جرد السيارة</h3>
   <div class="status" id="inventoryStatus">احسب الجرد عشان تشوف المنصرف والمباع والمرتجع.</div>
   <div id="inventoryTable"></div>
   <button class="btn primary mt" onclick="calculateInventory()">حساب الجرد والمرتجع</button>
-  <button class="btn gold mt" onclick="approveInventory()">اعتماد الجرد وإغلاق اليوم</button>
-</div></section>
+  <button class="btn gold mt" onclick="approveInventory()">اعتماد الجرد وإغلاق اليوم</button></div></section>
 
 <section id="debts" class="screen"><div class="card">
   <h3 class="card-title">💰 المديونيات والتحصيل</h3>
@@ -189,8 +175,7 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
   <hr><h3 class="card-title">تسجيل تحصيل</h3>
   <label>العميل</label><select id="collectCustomer"></select>
   <label>مبلغ التحصيل</label><input id="collectAmount" type="number" min="0">
-  <button class="btn primary mt" onclick="doCollection()">تأكيد التحصيل</button>
-</div></section>
+  <button class="btn primary mt" onclick="doCollection()">تأكيد التحصيل</button></div></section>
 
 <section id="reports" class="screen"><div class="card">
   <h3 class="card-title">📈 التقارير اليومية</h3>
@@ -200,54 +185,38 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
   <button class="btn secondary mt" onclick="exportInventoryReport()">تصدير تقرير الجرد CSV</button>
   <button class="btn secondary mt" onclick="exportDebtsReport()">تصدير المديونيات CSV</button>
   <button class="btn gold mt" onclick="shareSalesReport()">مشاركة تقرير المبيعات واتساب</button>
-  <button class="btn gold mt" onclick="shareCollectionReport()">مشاركة تقرير التحصيل واتساب</button>
-</div></section>
+  <button class="btn gold mt" onclick="shareCollectionReport()">مشاركة تقرير التحصيل واتساب</button></div></section>
 
 <section id="import" class="screen"><div class="card">
   <h3 class="card-title">📥 استيراد العملاء والأصناف</h3>
   <label>نوع البيانات</label>
-  <select id="importType">
-    <option value="customers">قاعدة العملاء</option>
-    <option value="products">قائمة الأسعار</option>
-  </select>
-  <label>اختيار ملف CSV</label>
-  <input type="file" id="importFile" accept="*/*">
+  <select id="importType"><option value="customers">قاعدة العملاء</option>
+  <option value="products">قائمة الأسعار</option></select>
+  <label>اختيار ملف CSV</label><input type="file" id="importFile" accept="*/*">
   <button class="btn primary mt" onclick="importCSV()">استيراد البيانات</button>
   <div id="importMessage" class="mt"></div>
   <div class="status mt">أعمدة العملاء:<br>كود العميل، اسم العميل، العنوان، رقم الهاتف، خط السير، اسم المندوب، الرصيد الافتتاحي<br><br>
   أعمدة الأصناف:<br>كود الصنف، البراند، اسم الصنف، السعر<br><br>
-  الفاصلة بين الأعمدة لازم تكون , مش ;</div>
-</div></section>
+  الفاصلة بين الأعمدة لازم تكون , مش ;</div></div></section>
 
 <section id="settings" class="screen"><div class="card">
-  <div id="usersBox">
-    <h3 class="card-title">👥 صلاحيات المستخدمين</h3>
-    <div class="status">إضافة وحذف المندوبين وأمين المخزن للمدير بس.
-    اللي مش متسجل هنا مش هيعرف يدخل التطبيق.</div>
+  <div id="usersBox"><h3 class="card-title">👥 صلاحيات المستخدمين</h3>
+    <div class="status">إضافة وحذف المندوبين وأمين المخزن للمدير بس. اللي مش متسجل هنا مش هيعرف يدخل التطبيق.</div>
     <label>نوع المستخدم</label>
-    <select id="newUserRole">
-      <option value="rep">مندوب مبيعات</option>
-      <option value="warehouse">أمين المخزن</option>
-    </select>
-    <label>اسم المستخدم</label>
-    <input id="newUserName" placeholder="مثال: أحمد محمد">
+    <select id="newUserRole"><option value="rep">مندوب مبيعات</option>
+    <option value="warehouse">أمين المخزن</option></select>
+    <label>اسم المستخدم</label><input id="newUserName" placeholder="مثال: أحمد محمد">
     <label>الرقم السري</label>
     <input id="newUserPin" type="password" inputmode="numeric" placeholder="4 أرقام على الأقل">
     <button class="btn primary mt" onclick="addUser()">إضافة المستخدم</button>
-    <div id="usersList" class="mt"></div>
-    <hr>
-  </div>
+    <div id="usersList" class="mt"></div><hr></div>
   <h3 class="card-title">⚙️ الإعدادات</h3>
   <label>رمز مدير جديد</label><input id="newAdminPassword" type="password" inputmode="numeric">
-  <button class="btn primary mt" onclick="changeAdminPassword()">تغيير رمز المدير</button>
-  <hr>
+  <button class="btn primary mt" onclick="changeAdminPassword()">تغيير رمز المدير</button><hr>
   <button class="btn secondary" onclick="backupData()">حفظ نسخة احتياطية</button>
-  <label>استعادة نسخة احتياطية</label>
-  <input type="file" id="backupFile" accept="*/*">
-  <button class="btn secondary mt" onclick="restoreData()">استعادة البيانات</button>
-  <hr>
-  <button class="btn danger" onclick="logoutUser()">تسجيل الخروج</button>
-</div></section>
+  <label>استعادة نسخة احتياطية</label><input type="file" id="backupFile" accept="*/*">
+  <button class="btn secondary mt" onclick="restoreData()">استعادة البيانات</button><hr>
+  <button class="btn danger" onclick="logoutUser()">تسجيل الخروج</button></div></section>
 </main>
 
 <nav id="mainNav" class="hidden">
@@ -456,6 +425,9 @@ function doCollection(){const cust=db.customers.find(c=>String(c.code)===$("coll
   const amount=Number($("collectAmount").value);
   if(!cust)return alert("اختر العميل");if(!(amount>0))return alert("اكتب مبلغ التحصيل");
   if(amount>Number(cust.balance||0))return alert("التحصيل أكبر من مديونية العميل ("+money(cust.balance||0)+")");
+  if(!confirm("تأكيد التحصيل؟\nالعميل: "+cust.name+"\nمبلغ التحصيل: "+money(amount)+
+    "\nالمديونية قبل التحصيل: "+money(cust.balance||0)+
+    "\nالمديونية بعد التحصيل: "+money(Number(cust.balance||0)-amount)))return;
   cust.balance=Number(cust.balance||0)-amount;
   db.collections.push({id:makeId("COL"),date:today(),time:new Date().toLocaleTimeString("ar-EG"),
     rep:currentUser.name,customerCode:cust.code,customerName:cust.name,amount,balanceAfter:cust.balance});
@@ -602,7 +574,6 @@ function shareDebtsWhats(){const list=db.customers.filter(c=>Number(c.balance||0
 (function(){document.querySelector("#reports .card").insertAdjacentHTML("beforeend",
   '<button class="btn gold mt" onclick="shareInventoryWhats()">مشاركة تقرير الجرد واتساب</button>'+
   '<button class="btn gold mt" onclick="shareDebtsWhats()">مشاركة المديونيات واتساب</button>')})();
-
 function routeCustomers(){return selectedRoute?db.customers.filter(c=>c.route===selectedRoute):db.customers}
 const _renderCustomers=renderCustomers;
 renderCustomers=function(){const q=($("customerSearch").value||"").trim();
@@ -625,11 +596,9 @@ renderDebts=function(){_renderDebts();if(!selectedRoute)return;
     ||"<p>لا يوجد عملاء في خط السير ده</p>");
   $("collectCustomer").innerHTML='<option value="">اختر العميل</option>'+
     routeCustomers().map(c=>`<option value="${esc(c.code)}">${esc(c.name)} - عليه ${money(c.balance||0)}</option>`).join("")};
-
 function todayReceipts(){return db.stockReceipts.filter(r=>r.date===today()&&r.rep===currentUser?.name)}
 getTodayReceipt=function(){const list=todayReceipts();if(!list.length)return null;
-  return {id:list.map(r=>r.id).join(", "),date:today(),rep:currentUser.name,
-    closed:list.every(r=>r.closed),
+  return {id:list.map(r=>r.id).join(", "),date:today(),rep:currentUser.name,closed:list.every(r=>r.closed),
     items:Object.values(list.reduce((acc,r)=>{r.items.forEach(x=>{
       if(!acc[x.code])acc[x.code]={code:x.code,name:x.name,qty:0};
       acc[x.code].qty+=Number(x.qty)});return acc},{})).map(x=>({code:x.code,name:x.name,qty:x.qty}))}};
@@ -649,7 +618,6 @@ approveInventory=function(){const list=todayReceipts();if(!list.length)return al
   list.forEach(r=>r.closed=true);saveDB();calculateInventory();
   $("inventoryStatus").textContent="تم اعتماد الجرد وإغلاق اليوم.";
   alert("تم اعتماد الجرد وإغلاق اليوم")};
-
 function shortageInvoice(){const rows=inventoryRows();if(!rows)return alert("مفيش إذن صرف النهاردة");
   const short=rows.filter(x=>x.returned<0);
   if(!short.length)return alert("مفيش عجز، الجرد سليم ✅");
@@ -668,6 +636,145 @@ function shortageInvoice(){const rows=inventoryRows();if(!rows)return alert("م�
   shareWhats(text)}
 (function(){document.querySelector("#inventory .card").insertAdjacentHTML("beforeend",
   '<button class="btn danger mt" onclick="shortageInvoice()">🧾 فاتورة عجز بالنقص</button>')})();
+</script>
+
+<script>
+/* إصلاح مشاركة الواتساب والتصدير + سجل الفواتير والتحصيلات + فلتر باليوم */
+shareWhats=function(text){
+  if(window.Android&&Android.shareText){Android.shareText(text);return}
+  window.location.href="https://wa.me/?text="+encodeURIComponent(text);
+};
+shareInvoice=function(){
+  if(!currentInvoice)return alert("احفظ فاتورة الأول");
+  shareInvoiceById(currentInvoice.id);
+};
+function shareInvoiceById(id){
+  const v=db.invoices.find(i=>i.id===id);if(!v)return;
+  shareWhats("🐔 *الروضة للتجارة والتوزيع والدواجن*\nإدارة عبدالرحيم الأنصاري\nفاتورة: "+v.id+
+    "\nالتاريخ: "+v.date+" "+(v.time||"")+"\nالعميل: "+v.customerName+"\nالمندوب: "+v.rep+"\n"+
+    v.items.map(x=>x.name+" × "+x.qty+" = "+money(x.total)).join("\n")+
+    "\nالإجمالي: "+money(v.total)+"\nالمدفوع: "+money(v.paid)+"\nالمتبقي: "+money(v.due)+
+    "\nالمديونية السابقة: "+money(v.prevDebt)+"\nالتحصيل: "+money(v.collect)+
+    "\n*المديونية الحالية: "+money(v.newDebt)+"*");
+}
+(function(){
+  const card=document.querySelector("#reports .card");
+  card.querySelector(".card-title").insertAdjacentHTML("afterend",
+    '<label>يوم التقرير</label><input type="date" id="reportDate" onchange="renderReports()">');
+  $("reportDate").value=today();
+  card.insertAdjacentHTML("beforeend",
+    '<button class="btn secondary mt" onclick="openScreen(\'history\')">🗂️ سجل الفواتير والتحصيلات</button>');
+  document.querySelector("#home .grid").insertAdjacentHTML("beforeend",
+    '<button class="btn secondary" onclick="openScreen(\'history\')">🗂️<br>سجل الفواتير والتحصيلات</button>');
+  document.querySelector("main").insertAdjacentHTML("beforeend",`
+  <section id="history" class="screen"><div class="card">
+    <h3 class="card-title">🗂️ سجل الفواتير والتحصيلات</h3>
+    <label>اختر اليوم</label>
+    <input type="date" id="historyDate" onchange="renderHistory()">
+    <div class="status mt" id="historySummary"></div>
+    <h3 class="card-title">🧾 فواتير اليوم</h3>
+    <div id="historyInvoices"></div>
+    <hr>
+    <h3 class="card-title">💰 تحصيلات اليوم</h3>
+    <div id="historyCollections"></div>
+    <button class="btn gold mt" onclick="shareHistoryWhats()">مشاركة سجل اليوم واتساب</button>
+    <button class="btn secondary mt" onclick="openScreen('home')">رجوع للرئيسية</button>
+  </div></section>`);
+  $("historyDate").value=today();
+})();
+function reportDay(){return ($("reportDate")&&$("reportDate").value)||today()}
+function dayInvoices(day){return db.invoices.filter(i=>i.date===day)}
+function dayCollections(day){return db.collections.filter(c=>c.date===day)}
+renderReports=function(){
+  const day=reportDay(),inv=dayInvoices(day),col=dayCollections(day);
+  const sales=inv.reduce((s,v)=>s+v.total,0),paid=inv.reduce((s,v)=>s+v.paid,0),
+        cash=col.reduce((s,c)=>s+c.amount,0);
+  $("reportSummary").innerHTML="يوم: "+day+"<br>عدد الفواتير: "+inv.length+
+    "<br>المبيعات: "+money(sales)+"<br>مدفوع من الفواتير: "+money(paid)+
+    "<br>التحصيل: "+money(cash)+
+    "<br><strong>إجمالي الكاش: "+money(paid+cash)+"</strong>"+
+    "<br>إجمالي المديونيات: "+money(db.customers.reduce((s,c)=>s+Number(c.balance||0),0));
+};
+exportSalesReport=function(){
+  const day=reportDay(),inv=dayInvoices(day);
+  if(!inv.length)return alert("مفيش فواتير في اليوم ده");
+  const rows=[["التاريخ","رقم الفاتورة","العميل","المندوب","الصنف","الكمية","السعر","الخصم","الصافي","إجمالي الصنف","إجمالي الفاتورة","المدفوع","المتبقي","التحصيل","المديونية الحالية"]];
+  inv.forEach(v=>v.items.forEach(x=>rows.push([v.date,v.id,v.customerName,v.rep,x.name,x.qty,
+    x.originalPrice,x.discount,x.unitPrice,x.total,v.total,v.paid,v.due,v.collect,v.newDebt])));
+  rows.push(["إجمالي مبيعات اليوم","","","","","","","","","",
+    inv.reduce((s,v)=>s+v.total,0),inv.reduce((s,v)=>s+v.paid,0),inv.reduce((s,v)=>s+v.due,0),"",""]);
+  downloadCSV(rows,"تقرير-المبيعات-"+day+".csv");
+};
+exportCollectionReport=function(){
+  const day=reportDay(),col=dayCollections(day);
+  if(!col.length)return alert("مفيش تحصيل في اليوم ده");
+  const rows=[["التاريخ","الوقت","العميل","الكود","المندوب","المبلغ","المديونية بعد التحصيل"]];
+  col.forEach(c=>rows.push([c.date,c.time,c.customerName,c.customerCode,c.rep,c.amount,c.balanceAfter]));
+  rows.push(["إجمالي تحصيل اليوم","","","","",col.reduce((s,c)=>s+c.amount,0),""]);
+  downloadCSV(rows,"تقرير-التحصيل-"+day+".csv");
+};
+exportInventoryReport=function(){
+  const day=reportDay(),rec=db.dailyCounts.filter(r=>r.date===day);
+  const rows=[["التاريخ","المندوب","كود الصنف","اسم الصنف","المنصرف","المباع","المرتجع"]];
+  if(rec.length)rec.forEach(r=>r.items.forEach(x=>
+    rows.push([r.date,r.rep,x.code,x.name,x.issued,x.sold,Math.max(0,x.returned)])));
+  else if(day===today()){const live=inventoryRows();
+    if(!live)return alert("مفيش إذن صرف ولا جرد في اليوم ده");
+    live.forEach(x=>rows.push([day,currentUser.name,x.code,x.name,x.issued,x.sold,Math.max(0,x.returned)]));}
+  else return alert("مفيش جرد متسجل في اليوم ده");
+  downloadCSV(rows,"تقرير-الجرد-"+day+".csv");
+};
+shareSalesReport=function(){
+  const day=reportDay(),inv=dayInvoices(day);
+  shareWhats("🐔 الروضة للتجارة والتوزيع والدواجن\n📊 تقرير مبيعات "+day+
+    "\nالمندوب: "+currentUser.name+"\nعدد الفواتير: "+inv.length+
+    "\nإجمالي المبيعات: "+money(inv.reduce((s,v)=>s+v.total,0))+
+    "\nالمدفوع: "+money(inv.reduce((s,v)=>s+v.paid,0))+"\n"+
+    inv.map(v=>v.customerName+" | "+money(v.total)+" | مدفوع "+money(v.paid)+" | متبقي "+money(v.due)).join("\n"));
+};
+shareCollectionReport=function(){
+  const day=reportDay(),col=dayCollections(day);
+  shareWhats("🐔 الروضة للتجارة والتوزيع والدواجن\n💰 تقرير تحصيل "+day+
+    "\nالمندوب: "+currentUser.name+
+    "\nإجمالي التحصيل: "+money(col.reduce((s,c)=>s+c.amount,0))+"\n"+
+    col.map(c=>c.customerName+" | "+money(c.amount)+" | باقي عليه "+money(c.balanceAfter)).join("\n"));
+};
+function renderHistory(){
+  const day=($("historyDate")&&$("historyDate").value)||today();
+  const inv=dayInvoices(day),col=dayCollections(day);
+  $("historySummary").innerHTML="يوم: "+day+
+    "<br>عدد الفواتير: "+inv.length+" | المبيعات: "+money(inv.reduce((s,v)=>s+v.total,0))+
+    "<br>عدد التحصيلات: "+col.length+" | التحصيل: "+money(col.reduce((s,c)=>s+c.amount,0));
+  $("historyInvoices").innerHTML=inv.length?inv.slice().reverse().map(v=>
+    `<div class="item"><div class="irow"><b class="big">${esc(v.customerName)}</b>
+     <span class="badge">${money(v.total)} جنيه</span></div>
+     <div class="muted">${esc(v.id)}<br>${esc(v.date)} ${esc(v.time||"")} - المندوب: ${esc(v.rep)}<br>
+     ${v.items.map(x=>esc(x.name)+" × "+x.qty+" = "+money(x.total)).join("<br>")}<br>
+     المدفوع: ${money(v.paid)} | المتبقي: ${money(v.due)} | التحصيل: ${money(v.collect)}<br>
+     المديونية الحالية: ${money(v.newDebt)}</div>
+     <button class="btn gold mt" onclick="shareInvoiceById('${escJS(v.id)}')">مشاركة الفاتورة واتساب</button></div>`
+  ).join(""):"<p>مفيش فواتير في اليوم ده</p>";
+  $("historyCollections").innerHTML=col.length?col.slice().reverse().map(c=>
+    `<div class="item"><div class="irow"><b class="big">${esc(c.customerName)}</b>
+     <span class="badge">${money(c.amount)} جنيه</span></div>
+     <div class="muted">${esc(c.date)} ${esc(c.time||"")} - المندوب: ${esc(c.rep)}<br>
+     الكود: ${esc(c.customerCode)} | المديونية بعد التحصيل: ${money(c.balanceAfter)}</div></div>`
+  ).join(""):"<p>مفيش تحصيلات في اليوم ده</p>";
+}
+function shareHistoryWhats(){
+  const day=($("historyDate")&&$("historyDate").value)||today();
+  const inv=dayInvoices(day),col=dayCollections(day);
+  shareWhats("🐔 الروضة للتجارة والتوزيع والدواجن\n🗂️ سجل يوم "+day+
+    "\nالمندوب: "+currentUser.name+
+    "\n\n🧾 الفواتير ("+inv.length+")\n"+
+    inv.map(v=>v.customerName+" | "+money(v.total)+" | مدفوع "+money(v.paid)).join("\n")+
+    "\n\n💰 التحصيلات ("+col.length+")\n"+
+    col.map(c=>c.customerName+" | "+money(c.amount)).join("\n")+
+    "\n\nإجمالي المبيعات: "+money(inv.reduce((s,v)=>s+v.total,0))+
+    "\nإجمالي التحصيل: "+money(col.reduce((s,c)=>s+c.amount,0)));
+}
+const _openScreen=openScreen;
+openScreen=function(id,btn){_openScreen(id,btn);if(id==="history")renderHistory()};
 </script>
 </body>
 </html>
