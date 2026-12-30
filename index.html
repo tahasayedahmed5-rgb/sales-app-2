@@ -93,7 +93,7 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
   <label>الرقم السري</label>
   <input id="loginPassword" type="password" inputmode="numeric" placeholder="الرقم السري">
   <button class="btn primary mt" onclick="loginUser()">دخول التطبيق</button>
-  <p class="muted" style="text-align:center">أول مرة بتكتب اسمك ورقم سري من اختيارك وبيتسجل، وبعد كده لازم نفس الرقم.<br>رقم المدير الافتراضي 1234</p>
+  <p class="muted" style="text-align:center">المندوب وأمين المخزن لازم المدير يضيفهم من الإعدادات الأول.<br>رقم المدير الافتراضي 1234</p>
 </div></section>
 
 <!-- الرئيسية -->
@@ -221,7 +221,7 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
     <option value="products">قائمة الأسعار</option>
   </select>
   <label>اختيار ملف CSV</label>
-  <input type="file" id="importFile" accept=".csv,text/csv">
+  <input type="file" id="importFile" accept="*/*">
   <button class="btn primary mt" onclick="importCSV()">استيراد البيانات</button>
   <div id="importMessage" class="mt"></div>
   <div class="status mt">أعمدة العملاء:<br>كود العميل، اسم العميل، العنوان، رقم الهاتف، خط السير، اسم المندوب، الرصيد الافتتاحي<br><br>
@@ -231,13 +231,30 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
 
 <!-- الإعدادات -->
 <section id="settings" class="screen"><div class="card">
+  <div id="usersBox">
+    <h3 class="card-title">👥 صلاحيات المستخدمين</h3>
+    <div class="status">إضافة وحذف المندوبين وأمين المخزن للمدير بس.
+    اللي مش متسجل هنا مش هيعرف يدخل التطبيق.</div>
+    <label>نوع المستخدم</label>
+    <select id="newUserRole">
+      <option value="rep">مندوب مبيعات</option>
+      <option value="warehouse">أمين المخزن</option>
+    </select>
+    <label>اسم المستخدم</label>
+    <input id="newUserName" placeholder="مثال: أحمد محمد">
+    <label>الرقم السري</label>
+    <input id="newUserPin" type="password" inputmode="numeric" placeholder="4 أرقام على الأقل">
+    <button class="btn primary mt" onclick="addUser()">إضافة المستخدم</button>
+    <div id="usersList" class="mt"></div>
+    <hr>
+  </div>
   <h3 class="card-title">⚙️ الإعدادات</h3>
   <label>رمز مدير جديد</label><input id="newAdminPassword" type="password" inputmode="numeric">
   <button class="btn primary mt" onclick="changeAdminPassword()">تغيير رمز المدير</button>
   <hr>
   <button class="btn secondary" onclick="backupData()">حفظ نسخة احتياطية</button>
   <label>استعادة نسخة احتياطية</label>
-  <input type="file" id="backupFile" accept=".json">
+  <input type="file" id="backupFile" accept="*/*">
   <button class="btn secondary mt" onclick="restoreData()">استعادة البيانات</button>
   <hr>
   <button class="btn danger" onclick="logoutUser()">تسجيل الخروج</button>
@@ -255,7 +272,7 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
 <script>
 const DB_KEY="alrawda_offline_database_v1";
 let db={customers:[],products:[],invoices:[],collections:[],stockReceipts:[],
-dailyCounts:[],settings:{adminPin:"1234",users:{}}};
+dailyCounts:[],settings:{adminPin:"1234",users:{},repPrefixes:{}}};
 let currentUser=null,selectedRoute="",invoiceItems=[],issueItems=[],
 currentInvoice=null,pendingImport=[],importType="customers";
 
@@ -274,7 +291,8 @@ function parseAmount(v){let s=String(v??"").trim()
 function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){alert("تعذر حفظ البيانات")}}
 function loadDB(){try{const s=localStorage.getItem(DB_KEY);if(s){const d=JSON.parse(s);
   Object.keys(db).forEach(k=>{if(d[k]!==undefined)db[k]=d[k]});
-  db.settings.users=db.settings.users||{}}}catch(e){}}
+  db.settings.users=db.settings.users||{};
+  db.settings.repPrefixes=db.settings.repPrefixes||{}}}catch(e){}}
 loadDB();
 
 function openScreen(id,btn){
@@ -283,9 +301,9 @@ function openScreen(id,btn){
   document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
   if(btn)btn.classList.add("active");
   else{const b=document.querySelector(`.nav-btn[onclick*="'${id}'"]`);if(b)b.classList.add("active")}
-  ({home:renderHome,route:renderRouteCustomers,customers:renderCustomers,
+  ({home:renderHome,route:renderRouteCustomers,customers:function(){renderCustomers();showNextCode()},
     invoices:renderInvoiceScreen,warehouse:fillIssueProducts,debts:renderDebts,
-    reports:renderReports}[id]||function(){})();
+    reports:renderReports,settings:renderUsers}[id]||function(){})();
 }
 
 /* الدخول */
@@ -293,10 +311,9 @@ function loginUser(){
   const role=$("loginRole").value,name=$("loginName").value.trim(),pin=$("loginPassword").value.trim();
   if(!name||!pin)return alert("اكتب الاسم والرقم السري");
   if(role==="admin"){if(pin!==String(db.settings.adminPin))return alert("رقم المدير غلط")}
-  else{const key=role+":"+name;
-    if(db.settings.users[key]&&db.settings.users[key]!==pin)return alert("الرقم السري غلط");
-    if(!db.settings.users[key]){db.settings.users[key]=pin;saveDB();
-      alert("اتسجلت يا "+name+"، افتكر الرقم السري ده")}}
+  else{const saved=db.settings.users[role+":"+name];
+    if(!saved)return alert("المستخدم ده مش متسجل. المدير يضيفه من الإعدادات الأول");
+    if(saved!==pin)return alert("الرقم السري غلط")}
   currentUser={name,role};
   localStorage.setItem("alrawda_current_user",JSON.stringify(currentUser));
   enterApp();
@@ -309,6 +326,58 @@ function enterApp(){
 }
 function logoutUser(){if(!confirm("تسجيل الخروج؟"))return;
   localStorage.removeItem("alrawda_current_user");location.reload()}
+
+/* صلاحيات المستخدمين */
+const roleName=r=>r==="warehouse"?"أمين مخزن":"مندوب مبيعات";
+function repPrefix(name,role){
+  if(role!=="rep")return "9";
+  if(db.settings.repPrefixes[name])return db.settings.repPrefixes[name];
+  const used=Object.values(db.settings.repPrefixes);let p=1;
+  while(used.includes(String(p))&&p<9)p++;
+  db.settings.repPrefixes[name]=String(p);saveDB();return String(p);
+}
+function renderUsers(){
+  const box=$("usersBox");
+  if(currentUser?.role!=="admin"){box.classList.add("hidden");return}
+  box.classList.remove("hidden");
+  const users=Object.keys(db.settings.users||{});
+  const reps=users.filter(k=>k.startsWith("rep:"))
+    .map(k=>{const n=k.slice(4);return n+": أكواد عملائه تبدأ بـ "+repPrefix(n,"rep")});
+  $("usersList").innerHTML=(reps.length?'<div class="status">'+reps.join("<br>")+"</div>":"")+
+    (users.length?users.map(key=>{
+    const [role,...rest]=key.split(":");const name=rest.join(":");
+    return `<div class="item"><div class="irow">
+      <b class="big">${esc(name)}</b><span class="badge">${roleName(role)}</span></div>
+      <div class="grid mt">
+        <button class="btn secondary" onclick="resetUserPin('${escJS(key)}')">تغيير الرقم السري</button>
+        <button class="btn danger" onclick="deleteUser('${escJS(key)}')">حذف</button>
+      </div></div>`;
+  }).join(""):"<p>لسه مفيش مستخدمين، ضيف أول مندوب من فوق.</p>");
+}
+function addUser(){
+  if(currentUser?.role!=="admin")return alert("الإضافة للمدير بس");
+  const role=$("newUserRole").value,name=$("newUserName").value.trim(),pin=$("newUserPin").value.trim();
+  if(!name)return alert("اكتب اسم المستخدم");
+  if(pin.length<4)return alert("الرقم السري 4 أرقام على الأقل");
+  const key=role+":"+name;
+  if(db.settings.users[key])return alert("المستخدم ده متسجل خلاص بنفس الاسم والدور");
+  db.settings.users[key]=pin;
+  if(role==="rep")repPrefix(name,role);
+  saveDB();$("newUserName").value="";$("newUserPin").value="";renderUsers();
+  alert("تمت إضافة "+roleName(role)+": "+name);
+}
+function deleteUser(key){
+  if(currentUser?.role!=="admin")return alert("الحذف للمدير بس");
+  const name=key.split(":").slice(1).join(":");
+  if(!confirm("حذف "+name+"؟ مش هيعرف يدخل التطبيق تاني، وبياناته القديمة هتفضل موجودة."))return;
+  delete db.settings.users[key];saveDB();renderUsers();alert("تم حذف "+name);
+}
+function resetUserPin(key){
+  const pin=prompt("الرقم السري الجديد (4 أرقام على الأقل)");
+  if(pin===null)return;
+  if(pin.trim().length<4)return alert("الرقم السري قصير");
+  db.settings.users[key]=pin.trim();saveDB();alert("تم تغيير الرقم السري");
+}
 
 function renderHome(){
   const inv=db.invoices.filter(i=>i.date===today());
@@ -344,15 +413,33 @@ function renderCustomers(){
     String(c.code).includes(q)||String(c.phone||"").includes(q));
   $("customersList").innerHTML=list.map(custCard).join("")||"<p>لا يوجد عملاء</p>";
 }
+function nextCustomerCode(){
+  const prefix=repPrefix(currentUser.name,currentUser.role);
+  let max=0;
+  db.customers.forEach(c=>{const code=String(c.code);
+    if(code.length===4&&code.startsWith(prefix))max=Math.max(max,Number(code.slice(1)))});
+  let seq=max,code;
+  do{seq++;code=prefix+String(seq).padStart(3,"0")}
+  while(db.customers.some(c=>String(c.code)===code));
+  return code;
+}
+function showNextCode(){
+  $("custCode").placeholder="سيبه فاضي وهيتولد تلقائي: "+nextCustomerCode();
+}
 function addCustomer(){
-  const code=$("custCode").value.trim(),name=$("custName").value.trim();
-  if(!code||!name)return alert("اكتب كود العميل واسمه");
+  const name=$("custName").value.trim();
+  if(!name)return alert("اكتب اسم العميل");
+  let code=$("custCode").value.trim();const isNew=!code;
+  if(isNew)code=nextCustomerCode();
   const c={code,name,address:$("custAddress").value.trim(),phone:$("custPhone").value.trim(),
     route:$("custRoute").value.trim(),rep:currentUser.name,balance:parseAmount($("custBalance").value)};
   const i=db.customers.findIndex(x=>String(x.code)===code);
-  if(i>=0){if(Number(db.customers[i].balance||0)!==0)c.balance=db.customers[i].balance;
+  if(i>=0&&!isNew){if(Number(db.customers[i].balance||0)!==0)c.balance=db.customers[i].balance;
     db.customers[i]={...db.customers[i],...c}}else db.customers.push(c);
-  saveDB();renderCustomers();alert("تم حفظ العميل");
+  saveDB();
+  ["custCode","custName","custAddress","custPhone","custRoute"].forEach(id=>$(id).value="");
+  $("custBalance").value=0;renderCustomers();showNextCode();
+  alert("تم حفظ العميل\nالكود: "+code);
 }
 function startInvoice(code){openScreen("invoices");$("invoiceCustomer").value=code;showCustDebt()}
 
@@ -661,6 +748,13 @@ function restoreData(){
     catch(err){alert("الملف ده مش نسخة احتياطية سليمة")}};
   r.readAsText(file,"UTF-8");
 }
+
+/* تثبيت رقم لكل مندوب متسجل */
+Object.keys(db.settings.users||{}).forEach(key=>{
+  const [role,...rest]=key.split(":");
+  if(role==="rep")repPrefix(rest.join(":"),role);
+});
+saveDB();
 
 /* استرجاع الجلسة وخط السير */
 try{const s=JSON.parse(localStorage.getItem("alrawda_current_user"));
