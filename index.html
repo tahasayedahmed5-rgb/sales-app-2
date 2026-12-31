@@ -1429,5 +1429,120 @@ openScreen=function(id,btn){
   }
 };
 </script>
+
+<script>
+/* إكسل + رصيد السيارة + منع البيع فوق الإذن + شاشة الأسعار */
+downloadCSV=function(rows,name){
+  const cell=v=>{
+    if(typeof v==="number")return String(v).replace(".",",");
+    return '"'+String(v??"").replace(/"/g,'""')+'"';
+  };
+  const content="\uFEFF"+rows.map(r=>r.map(cell).join(";")).join("\r\n");
+  if(window.Android&&Android.saveFile){Android.saveFile(name,content);return}
+  shareWhats(rows.map(r=>r.join(" | ")).join("\n"));
+};
+(function(){
+  document.querySelector("#home .grid").insertAdjacentHTML("beforeend",
+    '<button class="btn gold" onclick="openScreen(\'carStock\')">🚚<br>رصيد السيارة</button>'+
+    '<button class="btn secondary" onclick="openScreen(\'prices\')">🏷️<br>الأسعار</button>');
+  document.querySelector("main").insertAdjacentHTML("beforeend",`
+  <section id="carStock" class="screen"><div class="card">
+    <h3 class="card-title">🚚 رصيد السيارة</h3>
+    <div class="status" id="carStockStatus"></div>
+    <div id="carStockTable"></div>
+    <button class="btn secondary mt" onclick="openScreen('home')">رجوع للرئيسية</button>
+  </div></section>
+  <section id="prices" class="screen"><div class="card">
+    <h3 class="card-title">🏷️ الأسعار الحالية</h3>
+    <input id="priceSearch" placeholder="ابحث باسم الصنف أو الكود أو البراند" oninput="renderPrices()">
+    <div id="pricesList" class="mt"></div>
+    <button class="btn secondary mt" onclick="openScreen('home')">رجوع للرئيسية</button>
+  </div></section>`);
+})();
+function carStockRows(){
+  const list=db.stockReceipts.filter(r=>r.date===today()&&r.rep===currentUser?.name);
+  if(!list.length)return null;
+  const issued={};
+  list.forEach(r=>r.items.forEach(x=>{
+    if(!issued[x.code])issued[x.code]={code:x.code,name:x.name,issued:0};
+    issued[x.code].issued+=Number(x.qty);
+  }));
+  const sold={};
+  db.invoices.filter(i=>i.date===today()&&i.rep===currentUser.name)
+    .forEach(v=>v.items.forEach(x=>sold[x.code]=(sold[x.code]||0)+Number(x.qty)));
+  return Object.values(issued).map(x=>({...x,sold:sold[x.code]||0,
+    remaining:x.issued-(sold[x.code]||0)}));
+}
+function renderCarStock(){
+  const rows=carStockRows();
+  if(!rows){
+    $("carStockStatus").textContent="لسه مسجلتش إذن الصرف النهاردة، فمفيش رصيد في السيارة.";
+    $("carStockTable").innerHTML="";
+    return;
+  }
+  $("carStockStatus").innerHTML="رصيد سيارة "+esc(currentUser.name)+" النهاردة "+today()+
+    "<br>بيتحدث مباشرة بعد كل فاتورة.";
+  $("carStockTable").innerHTML=
+    '<div class="table-wrap"><table><tr><th>الصنف</th><th>المنصرف</th><th>المباع</th><th>المتبقي في السيارة</th></tr>'+
+    rows.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.issued}</td><td>${x.sold}</td>
+      <td><strong style="color:${x.remaining>0?"var(--g)":"var(--red)"}">${x.remaining}</strong></td></tr>`).join("")+
+    "</table></div>";
+}
+function renderPrices(){
+  const q=(($("priceSearch")&&$("priceSearch").value)||"").trim();
+  const list=db.products.filter(p=>!q||p.name.includes(q)||
+    String(p.code).includes(q)||String(p.brand||"").includes(q));
+  $("pricesList").innerHTML=list.length?
+    '<div class="table-wrap"><table><tr><th>كود الصنف</th><th>البراند</th><th>اسم الصنف</th><th>السعر</th></tr>'+
+    list.map(p=>`<tr><td>${esc(p.code)}</td><td>${esc(p.brand||"")}</td>
+      <td>${esc(p.name)}</td><td><strong>${money(p.price)} جنيه</strong></td></tr>`).join("")+
+    "</table></div>"
+    :"<p>مفيش أصناف، استورد قائمة الأسعار الأول.</p>";
+}
+function remainingOf(code){
+  const rows=carStockRows();
+  if(!rows)return 0;
+  const row=rows.find(x=>String(x.code)===String(code));
+  return row?row.remaining:0;
+}
+const _addInvoiceLine=addInvoiceLine;
+addInvoiceLine=function(){
+  const p=db.products.find(x=>String(x.code)===$("invoiceProduct").value);
+  const qty=Number($("invoiceQty").value);
+  if(p&&qty>0){
+    const inInvoice=invoiceItems.filter(x=>String(x.code)===String(p.code))
+      .reduce((s,x)=>s+Number(x.qty),0);
+    const remaining=remainingOf(p.code);
+    if(qty+inInvoice>remaining)
+      return alert("عدم وجود رصيد كافي في مخزن السيارة\nالصنف: "+p.name+
+        "\nالمتبقي في السيارة: "+remaining+
+        (inInvoice?"\nاللي في الفاتورة دلوقتي: "+inInvoice:""));
+  }
+  _addInvoiceLine();
+};
+const _saveInvoice2=saveInvoice;
+saveInvoice=function(){
+  const wanted={};
+  invoiceItems.forEach(x=>{
+    if(!wanted[x.code])wanted[x.code]={name:x.name,qty:0};
+    wanted[x.code].qty+=Number(x.qty);
+  });
+  for(const code in wanted){
+    if(wanted[code].qty>remainingOf(code))
+      return alert("عدم وجود رصيد كافي في مخزن السيارة\nالصنف: "+wanted[code].name+
+        "\nالمتبقي في السيارة: "+remainingOf(code)+
+        "\nاللي في الفاتورة: "+wanted[code].qty);
+  }
+  const before=currentInvoice;
+  _saveInvoice2();
+  if(currentInvoice&&currentInvoice!==before)renderCarStock();
+};
+const _openScreen4=openScreen;
+openScreen=function(id,btn){
+  _openScreen4(id,btn);
+  if(id==="carStock")renderCarStock();
+  if(id==="prices")renderPrices();
+};
+</script>
 </body>
 </html>
