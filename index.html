@@ -1620,7 +1620,7 @@ setInterval(function(){
     "<div><span>💰 إجمالي الفاتورة</span><b>"+total.toLocaleString("en-US",{maximumFractionDigits:2})+" جنيه</b></div>"+
     "<div><span>✅ المدفوع</span><b>"+paid.toLocaleString("en-US",{maximumFractionDigits:2})+" جنيه</b></div>"+
     '<div class="sum-due"><span>🔴 المتبقي على المديونية</span>'+
-    '<span class="'+(due>0?"due-reddue-red":"due-green")+'">'+
+    '<span class="'+(due>0?"due-red":"due-green")+'">'+
     due.toLocaleString("en-US",{maximumFractionDigits:2})+" جنيه</span></div>";
 },500);
 showInvoiceDesign=function(v){
@@ -1637,9 +1637,7 @@ showInvoiceDesign=function(v){
     <div class="receipt-meta">رقم الفاتورة: ${esc(v.id)}<br>${esc(v.date)} ${esc(v.time||"")}</div>
     <div class="receipt-info">
       <div class="info-box"><small>👤 العميل</small><b>${esc(v.customerName)}</b></div>
-      <div class="info-box"><small>🔢 كود العميل</small><b>${esc(v.customerCode)}</b></div>
-      <div class="info-box"><small>🧑‍💼 المندوب</small><b>${esc(v.rep)}</b></div>
-      <div class="info-box"><small>🛣️ خط السير</small><b>${esc(v.route||cust?.route||"-")}</b></div>
+      <      <div class="info-box"><small>🛣️ خط السير</small><b>${esc(v.route||cust?.route||"-")}</b></div>
     </div>
     <div class="table-wrap"><table>
       <tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr>
@@ -1965,7 +1963,7 @@ function archiveOldData(manual){
 </script>
 
 <script>
-/* جلسة المندوب محفوظة + ترتيب شاشات المندوب + واجهة أجمل + قالب واتساب + طريقة الدفع */
+/* جلسة المندوب محفوظة + ترتيب الشاشات + واجهة أجمل + قالب واتساب + طريقة الدفع */
 (function(){
   document.head.insertAdjacentHTML("beforeend",`<style>
   body{background:linear-gradient(180deg,#e7f4ea,#f7faf7 220px)}
@@ -1989,9 +1987,9 @@ function archiveOldData(manual){
     margin:8px 2px 0}
   </style>`);
   const grid=document.querySelector("#home .grid");
-  const order=["خط سير اليوم","فاتورة جديدة","رصيد السيارة","المديونيات والتحصيل",
-    "العملاء","الأسعار","سجل الفواتير والتحصيلات","إذن الصرف","جرد السيارة",
-    "الاستيراد","الإعدادات"];
+  const order=["خط سير اليوم","فاتورة جديدة","إذن الصرف","رصيد السيارة",
+    "المديونيات والتحصيل","العملاء","الأسعار","سجل الفواتير والتحصيلات",
+    "جرد السيارة","الاستيراد","الإعدادات"];
   const buttons=[...grid.querySelectorAll(".btn")];
   buttons.sort((a,b)=>{
     const ia=order.findIndex(t=>a.textContent.includes(t));
@@ -2000,7 +1998,7 @@ function archiveOldData(manual){
   });
   grid.innerHTML='<div class="home-head">🚀 شغل المندوب اليومي</div>';
   buttons.forEach((b,i)=>{
-    if(i===7)grid.insertAdjacentHTML("beforeend",
+    if(i===8)grid.insertAdjacentHTML("beforeend",
       '<div class="home-head">📦 المخزن والإدارة</div>');
     grid.appendChild(b);
   });
@@ -2057,7 +2055,7 @@ exportSalesReport=function(){
   const day=reportDay(),inv=dayInvoices(day);
   if(!inv.length)return alert("مفيش فواتير في اليوم ده");
   const rows=[["تاريخ الفاتورة","كود المندوب","اسم المندوب","كود العميل","اسم العميل",
-    "كود الصنف","اسم الصنف","الكمية","السعر","عرض نقدي","عرض نسبة",
+    "كود الصنف","الكمية","اسم الصنف","السعر","عرض نقدي","عرض نسبة",
     "صافي سعر","قيمة المبيعات صافي","قيمة المبيعات أساسي","طريقة الدفع"]];
   inv.forEach(v=>{
     const pct=Number(v.percentDiscount||0);
@@ -2065,7 +2063,7 @@ exportSalesReport=function(){
       const cashOffer=x.discount||0;
       const netPrice=(x.originalPrice-cashOffer)*(1-pct/100);
       rows.push([v.date,repCodeOf(v.rep),v.rep,v.customerCode,v.customerName,
-        x.code,x.name,x.qty,x.originalPrice,cashOffer,pct+"%",
+        x.code,x.qty,x.name,x.originalPrice,cashOffer,pct+"%",
         netPrice,netPrice*x.qty,x.qty*x.originalPrice,payTypeOf(v)]);
     });
   });
@@ -2099,6 +2097,79 @@ shareSalesReport=function(){
   :"مفيش فواتير في اليوم ده")+"\n"+
 "━━━━━━━━━━━━━━\n"+
 "شكراً لكم 🐔");
+};
+</script>
+
+<script>
+/* المطلوب: خانات فارغة + اختفاء صنف الصرف + خط سير العميل من الموجود + تسجيل التحصيل فوق */
+function clearMoneyFields(){
+  $("invoicePaid").value="";
+  $("invoiceCollect").value="";
+}
+clearMoneyFields();
+$("custBalance").value="";
+const _saveInvoice7=saveInvoice;
+saveInvoice=function(){
+  const before=currentInvoice;
+  _saveInvoice7();
+  if(currentInvoice&&currentInvoice!==before)clearMoneyFields();
+};
+const _addIssueItem=addIssueItem;
+addIssueItem=function(){
+  const before=issueItems.reduce((s,x)=>s+x.qty,0);
+  _addIssueItem();
+  if(issueItems.reduce((s,x)=>s+x.qty,0)>before){
+    $("issueProduct").value="";
+    $("issueQty").value="";
+    $("issueProduct").focus();
+  }
+};
+(function(){
+  const old=$("custRoute");
+  const sel=document.createElement("select");
+  sel.id="custRoute";
+  old.replaceWith(sel);
+})();
+function fillCustRoutes(keep){
+  const routes=[...new Set(db.customers.map(c=>c.route).filter(Boolean))];
+  const cur=keep!==undefined?keep:$("custRoute").value;
+  if(cur&&!routes.includes(cur))routes.push(cur);
+  $("custRoute").innerHTML='<option value="">اختر خط السير</option>'+
+    routes.map(r=>`<option ${r===cur?"selected":""}>${esc(r)}</option>`).join("");
+}
+fillCustRoutes("");
+const _editCustomer=editCustomer;
+editCustomer=function(code){
+  const c=db.customers.find(x=>String(x.code)===String(code));
+  if(c)fillCustRoutes(c.route||"");
+  _editCustomer(code);
+};
+const _addCustomer2=addCustomer;
+addCustomer=function(){
+  const before=db.customers.length;
+  const wasEditing=!!editingCustomerCode;
+  _addCustomer2();
+  if(wasEditing||db.customers.length>before){
+    $("custBalance").value="";
+    fillCustRoutes("");
+  }
+};
+(function(){
+  const card=document.querySelector("#debts .card");
+  const titles=card.querySelectorAll(".card-title");
+  const collectTitle=[...titles].find(t=>t.textContent.includes("تسجيل تحصيل"));
+  const block=[];
+  let el=collectTitle;
+  while(el){block.push(el);el=el.nextElementSibling}
+  const hr=card.querySelector("hr");
+  block.forEach(node=>card.insertBefore(node,card.firstChild.nextSibling));
+  if(hr)card.insertBefore(hr,card.querySelectorAll(".card-title")[1]);
+})();
+const _openScreen6=openScreen;
+openScreen=function(id,btn){
+  _openScreen6(id,btn);
+  if(id==="invoices"&&!invoiceItems.length)clearMoneyFields();
+  if(id==="customers"){fillCustRoutes();if(!editingCustomerCode)$("custBalance").value=""}
 };
 </script>
 </body>
