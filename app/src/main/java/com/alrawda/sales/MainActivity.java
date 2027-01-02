@@ -1,9 +1,11 @@
 package com.alrawda.sales;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -26,12 +28,24 @@ import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 1001;
+    private static final int STORAGE_PERMISSION_REQUEST = 1002;
     private WebView web;
     private ValueCallback<Uri[]> filePathCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // طلب إذن التخزين لأندرويد 9 وأقل
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+            checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(
+                new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
+                STORAGE_PERMISSION_REQUEST);
+        }
+
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -177,10 +191,12 @@ public class MainActivity extends Activity {
                                 MediaStore.Downloads.EXTERNAL_CONTENT_URI;
 
                             // مسح أي ملف قديم بنفس الاسم في مجلد الروضة
-                            resolver.delete(collection,
-                                MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " +
-                                MediaStore.MediaColumns.RELATIVE_PATH + " LIKE ?",
-                                new String[]{name, "%الروضة%"});
+                            try {
+                                resolver.delete(collection,
+                                    MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " +
+                                    MediaStore.MediaColumns.RELATIVE_PATH + " LIKE ?",
+                                    new String[]{name, "%الروضة%"});
+                            } catch (Exception ignored) {}
 
                             ContentValues values = new ContentValues();
                             values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
