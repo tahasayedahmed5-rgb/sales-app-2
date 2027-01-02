@@ -222,7 +222,7 @@ hr{border:0;border-top:2px solid var(--border);margin:22px 0}
 <nav id="mainNav" class="hidden">
   <button class="nav-btn active" onclick="openScreen('home',this)"><span>🏠</span>الرئيسية</button>
   <button class="nav-btn" onclick="openScreen('route',this)"><span>🛣️</span>السير</button>
-  <button class="nav-btn" onclick="openScreen('invoices',this)"><span>🧾</button>الفاتورة</button>
+  <button class="nav-btn" onclick="openScreen('invoices',this)"><span>🧾</span>الفاتورة</button>
   <button class="nav-btn" onclick="openScreen('debts',this)"><span>💰</span>التحصيل</button>
   <button class="nav-btn" onclick="openScreen('reports',this)"><span>📊</span>التقارير</button>
 </nav>
@@ -1620,7 +1620,7 @@ setInterval(function(){
     "<div><span>💰 إجمالي الفاتورة</span><b>"+total.toLocaleString("en-US",{maximumFractionDigits:2})+" جنيه</b></div>"+
     "<div><span>✅ المدفوع</span><b>"+paid.toLocaleString("en-US",{maximumFractionDigits:2})+" جنيه</b></div>"+
     '<div class="sum-due"><span>🔴 المتبقي على المديونية</span>'+
-    '<span class="'+(due>0?"due-red":"due-green")+'">'+
+    '<span class="'+(due>0?"due-reddue-red":"due-green")+'">'+
     due.toLocaleString("en-US",{maximumFractionDigits:2})+" جنيه</span></div>";
 },500);
 showInvoiceDesign=function(v){
@@ -1904,6 +1904,201 @@ shortageInvoice=function(){
   const before=(db.shortages||[]).length;
   _shortageInvoice3();
   if((db.shortages||[]).length>before)autoBackup();
+};
+</script>
+
+<script>
+/* أرشفة ما هو أقدم من 3 شهور */
+function archiveCutoff(){
+  const d=new Date();d.setMonth(d.getMonth()-3);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+
+    String(d.getDate()).padStart(2,"0");
+}
+function oldRecordsCount(cutoff){
+  const old=list=>(list||[]).filter(x=>x.date&&x.date<cutoff).length;
+  return {invoices:old(db.invoices),collections:old(db.collections),
+    stockReceipts:old(db.stockReceipts),dailyCounts:old(db.dailyCounts),
+    shortages:old(db.shortages)};
+}
+function archiveOldData(manual){
+  if(manual&&!requireAdmin())return;
+  const cutoff=archiveCutoff();
+  const counts=oldRecordsCount(cutoff);
+  const total=Object.values(counts).reduce((s,n)=>s+n,0);
+  if(!total){
+    if(manual)alert("مفيش بيانات أقدم من 3 شهور، كله جوه التطبيق زي ما هو.");
+    return;
+  }
+  if(!(window.Android&&Android.saveFile)){
+    if(manual)alert("مش قادر أحفظ ملف الأرشيف بره التطبيق، فمش همسح حاجة.");
+    return;
+  }
+  if(manual&&!confirm("هيتحفظ أرشيف كامل بره التطبيق، وبعدين يتمسح من جوه التطبيق:\n"+
+    "فواتير قديمة: "+counts.invoices+"\nتحصيلات قديمة: "+counts.collections+
+    "\n\nالعملاء والأصناف والمديونيات الحالية مش هيتأثروا. أكمل؟"))return;
+  try{
+    Android.saveFile("نسخة-أرشيف-الروضة-"+today()+".json",JSON.stringify(db));
+  }catch(e){
+    if(manual)alert("حفظ الأرشيف فشل، فمش همسح حاجة.");
+    return;
+  }
+  const keep=list=>(list||[]).filter(x=>!x.date||x.date>=cutoff);
+  db.invoices=keep(db.invoices);
+  db.collections=keep(db.collections);
+  db.stockReceipts=keep(db.stockReceipts);
+  db.dailyCounts=keep(db.dailyCounts);
+  db.shortages=keep(db.shortages);
+  saveDB();
+  localStorage.setItem("alrawda_last_archive",today());
+  autoBackup();
+  alert("تمت الأرشفة ✅\nاتحفظ ملف: نسخة-أرشيف-الروضة-"+today()+".json"+
+    "\nواتمسح من التطبيق اللي أقدم من 3 شهور بس."+
+    "\nالمديونيات الحالية زي ما هي.");
+}
+(function(){
+  const backupBtn=document.querySelector('#settings button[onclick="backupData()"]');
+  if(backupBtn)backupBtn.insertAdjacentHTML("afterend",
+    '<button class="btn gold mt" onclick="archiveOldData(true)">🗂️ أرشفة ما هو أقدم من 3 شهور</button>');
+  if(localStorage.getItem("alrawda_last_archive")!==today())
+    setTimeout(()=>archiveOldData(false),800);
+})();
+</script>
+
+<script>
+/* جلسة المندوب محفوظة + ترتيب شاشات المندوب + واجهة أجمل + قالب واتساب + طريقة الدفع */
+(function(){
+  document.head.insertAdjacentHTML("beforeend",`<style>
+  body{background:linear-gradient(180deg,#e7f4ea,#f7faf7 220px)}
+  header{border-bottom:4px solid #d5a52d;padding:20px 18px}
+  .logo{box-shadow:0 6px 16px #0003;border:3px solid #d5a52d}
+  .card{border-radius:24px;border:0;box-shadow:0 10px 28px #14532d1f;padding:22px}
+  .card-title{font-size:24px;border-bottom:3px solid #eaf5ed;padding-bottom:10px}
+  .kpi{border:0;border-top:5px solid #22a355;box-shadow:0 8px 20px #14532d1a;
+    border-radius:18px;padding:16px 6px}
+  .kpi strong{font-size:25px}
+  .grid .btn{min-height:104px;font-size:20px;border-radius:20px;
+    box-shadow:0 8px 18px #14532d1f;line-height:1.7}
+  .btn{border-radius:17px}
+  .item{border:0;box-shadow:0 6px 18px #14532d14;border-radius:18px}
+  input,select{border-radius:16px;background:#fbfdfb}
+  .status{background:linear-gradient(135deg,#eaf5ed,#fff6df);border:1px solid #d9e7dc;
+    border-radius:16px}
+  nav{box-shadow:0 -6px 20px #14532d1f;border-top:0}
+  .nav-btn.active{background:linear-gradient(135deg,#176638,#22a355);color:#fff}
+  .home-head{grid-column:1/-1;font-weight:bold;color:#14532d;font-size:18px;
+    margin:8px 2px 0}
+  </style>`);
+  const grid=document.querySelector("#home .grid");
+  const order=["خط سير اليوم","فاتورة جديدة","رصيد السيارة","المديونيات والتحصيل",
+    "العملاء","الأسعار","سجل الفواتير والتحصيلات","إذن الصرف","جرد السيارة",
+    "الاستيراد","الإعدادات"];
+  const buttons=[...grid.querySelectorAll(".btn")];
+  buttons.sort((a,b)=>{
+    const ia=order.findIndex(t=>a.textContent.includes(t));
+    const ib=order.findIndex(t=>b.textContent.includes(t));
+    return (ia<0?99:ia)-(ib<0?99:ib);
+  });
+  grid.innerHTML='<div class="home-head">🚀 شغل المندوب اليومي</div>';
+  buttons.forEach((b,i)=>{
+    if(i===7)grid.insertAdjacentHTML("beforeend",
+      '<div class="home-head">📦 المخزن والإدارة</div>');
+    grid.appendChild(b);
+  });
+})();
+(function(){
+  try{
+    const s=JSON.parse(localStorage.getItem("alrawda_current_user")||"null");
+    if(s&&s.name&&s.role==="rep"&&!currentUser){
+      currentUser=s;
+      sessionStorage.setItem("alrawda_unlocked","1");
+      const r=JSON.parse(localStorage.getItem("alrawda_route")||"null");
+      if(r&&r.date===today()&&r.rep===s.name)selectedRoute=r.route;
+      enterApp();
+    }
+  }catch(e){}
+})();
+function payTypeOf(v){
+  return v.payType||(Number(v.due||0)>0?"آجل":"كاش");
+}
+shareInvoiceById=function(id){
+  const v=db.invoices.find(i=>i.id===id);if(!v)return;
+  const cust=db.customers.find(c=>String(c.code)===String(v.customerCode));
+  const type=payTypeOf(v);
+  shareWhats(
+"🐔 *الروضة للتجارة والتوزيع والدواجن*\n"+
+"إدارة عبدالرحيم الأنصاري\n"+
+"━━━━━━━━━━━━━━\n"+
+"🧾 *فاتورة بيع*  "+(type==="كاش"?"💵 كاش":"🧾 آجل")+"\n"+
+"رقم الفاتورة: "+v.id+"\n"+
+"📅 "+v.date+"  "+(v.time||"")+"\n"+
+"━━━━━━━━━━━━━━\n"+
+"👤 العميل: *"+v.customerName+"*\n"+
+"🔢 كود العميل: "+v.customerCode+"\n"+
+"🧑‍💼 المندوب: "+v.rep+"\n"+
+"🛣️ خط السير: "+(v.route||cust?.route||"-")+"\n"+
+"━━━━━━━━━━━━━━\n"+
+"📦 *الأصناف*\n"+
+v.items.map(x=>"• "+x.name+"\n   "+x.qty+" × "+money(x.unitPrice)+" = *"+money(x.total)+" جنيه*").join("\n")+"\n"+
+"━━━━━━━━━━━━━━\n"+
+(v.subTotal!==undefined&&v.subTotal!==v.total?"الإجمالي قبل الخصم: "+money(v.subTotal)+" جنيه\n":"")+
+(v.cashDiscount?"خصم نقدي: "+money(v.cashDiscount)+" جنيه\n":"")+
+(v.percentDiscount?"خصم نسبة "+v.percentDiscount+"%: "+money(v.percentDiscountAmount)+" جنيه\n":"")+
+"💰 *إجمالي الفاتورة: "+money(v.total)+" جنيه*\n"+
+"✅ المدفوع: "+money(v.paid)+" جنيه\n"+
+"🔴 المتبقي من الفاتورة: "+money(v.due)+" جنيه\n"+
+"━━━━━━━━━━━━━━\n"+
+"المديونية السابقة: "+money(v.prevDebt)+" جنيه\n"+
+"التحصيل: "+money(v.collect)+" جنيه\n"+
+"📌 *المديونية الحالية: "+money(v.newDebt)+" جنيه*\n"+
+"━━━━━━━━━━━━━━\n"+
+"شكراً لتعاملكم معنا 🐔");
+};
+exportSalesReport=function(){
+  const day=reportDay(),inv=dayInvoices(day);
+  if(!inv.length)return alert("مفيش فواتير في اليوم ده");
+  const rows=[["تاريخ الفاتورة","كود المندوب","اسم المندوب","كود العميل","اسم العميل",
+    "كود الصنف","اسم الصنف","الكمية","السعر","عرض نقدي","عرض نسبة",
+    "صافي سعر","قيمة المبيعات صافي","قيمة المبيعات أساسي","طريقة الدفع"]];
+  inv.forEach(v=>{
+    const pct=Number(v.percentDiscount||0);
+    v.items.forEach(x=>{
+      const cashOffer=x.discount||0;
+      const netPrice=(x.originalPrice-cashOffer)*(1-pct/100);
+      rows.push([v.date,repCodeOf(v.rep),v.rep,v.customerCode,v.customerName,
+        x.code,x.name,x.qty,x.originalPrice,cashOffer,pct+"%",
+        netPrice,netPrice*x.qty,x.qty*x.originalPrice,payTypeOf(v)]);
+    });
+  });
+  downloadCSV(rows,"تقرير-المبيعات-"+day+".csv");
+};
+shareSalesReport=function(){
+  const day=reportDay(),inv=dayInvoices(day);
+  const cash=inv.filter(v=>payTypeOf(v)==="كاش");
+  const credit=inv.filter(v=>payTypeOf(v)==="آجل");
+  const sum=(list,k)=>list.reduce((s,v)=>s+Number(v[k]||0),0);
+  shareWhats(
+"🐔 *الروضة للتجارة والتوزيع والدواجن*\n"+
+"إدارة عبدالرحيم الأنصاري\n"+
+"━━━━━━━━━━━━━━\n"+
+"📊 *تقرير المبيعات*\n"+
+"📅 اليوم: "+day+"\n"+
+"🧑‍💼 المندوب: "+currentUser.name+"\n"+
+"━━━━━━━━━━━━━━\n"+
+"🧾 عدد الفواتير: *"+inv.length+"*\n"+
+"💰 إجمالي المبيعات: *"+money(sum(inv,"total"))+" جنيه*\n"+
+"✅ إجمالي المدفوع: "+money(sum(inv,"paid"))+" جنيه\n"+
+"🔴 إجمالي المتبقي: "+money(sum(inv,"due"))+" جنيه\n"+
+"━━━━━━━━━━━━━━\n"+
+"💵 فواتير كاش: "+cash.length+" | "+money(sum(cash,"total"))+" جنيه\n"+
+"🧾 فواتير آجل: "+credit.length+" | "+money(sum(credit,"total"))+" جنيه\n"+
+"━━━━━━━━━━━━━━\n"+
+"📋 *تفاصيل الفواتير*\n"+
+(inv.length?inv.map((v,i)=>(i+1)+". "+v.customerName+" ("+v.customerCode+")\n"+
+  "   الإجمالي: "+money(v.total)+" | المدفوع: "+money(v.paid)+
+  " | المتبقي: "+money(v.due)+" | "+(payTypeOf(v)==="كاش"?"💵 كاش":"🧾 آجل")).join("\n")
+  :"مفيش فواتير في اليوم ده")+"\n"+
+"━━━━━━━━━━━━━━\n"+
+"شكراً لكم 🐔");
 };
 </script>
 </body>
