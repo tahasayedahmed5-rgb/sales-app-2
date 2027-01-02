@@ -1,9 +1,14 @@
 package com.alrawda.sales;
 
 import android.app.Activity;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -15,6 +20,7 @@ import android.widget.Toast;
 import androidx.core.content.FileProvider;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 
@@ -151,9 +157,68 @@ public class MainActivity extends Activity {
             });
         }
 
+        // النسخة الاحتياطية تتحفظ في التنزيلات/الروضة، والتقارير تتشارك
         @JavascriptInterface
         public void saveFile(final String name, final String content) {
-            shareFile(name, content);
+            if (name == null || !name.toLowerCase().endsWith(".json")) {
+                shareFile(name, content);
+                return;
+            }
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        String payload = content == null ? "" : content;
+                        byte[] bytes = payload.getBytes(StandardCharsets.UTF_8);
+
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            ContentResolver resolver = getContentResolver();
+                            Uri collection =
+                                MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+
+                            // مسح أي ملف قديم بنفس الاسم في مجلد الروضة
+                            resolver.delete(collection,
+                                MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " +
+                                MediaStore.MediaColumns.RELATIVE_PATH + " LIKE ?",
+                                new String[]{name, "%الروضة%"});
+
+                            ContentValues values = new ContentValues();
+                            values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                            values.put(MediaStore.MediaColumns.MIME_TYPE,
+                                detectMimeType(name));
+                            values.put(MediaStore.MediaColumns.RELATIVE_PATH,
+                                Environment.DIRECTORY_DOWNLOADS + "/الروضة");
+
+                            Uri uri = resolver.insert(collection, values);
+                            if (uri == null) throw new Exception("insert failed");
+                            OutputStream out = resolver.openOutputStream(uri);
+                            if (out == null) throw new Exception("open failed");
+                            out.write(bytes);
+                            out.close();
+                        } else {
+                            File dir = new File(
+                                Environment.getExternalStoragePublicDirectory(
+                                    Environment.DIRECTORY_DOWNLOADS), "الروضة");
+                            if (!dir.exists()) dir.mkdirs();
+                            File file = new File(dir, name);
+                            FileOutputStream out = new FileOutputStream(file);
+                            out.write(bytes);
+                            out.close();
+                        }
+
+                        // النسخة التلقائية من غير رسالة كل مرة
+                        if (!name.contains("التلقائية")) {
+                            Toast.makeText(MainActivity.this,
+                                "اتحفظت في التنزيلات/الروضة: " + name,
+                                Toast.LENGTH_SHORT).show();
+                        }
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this,
+                            "الحفظ فشل: " + e.getMessage(),
+                            Toast.LENGTH_LONG).show();
+                    }
+                }
+            });
         }
 
         @JavascriptInterface
